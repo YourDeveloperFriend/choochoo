@@ -392,7 +392,7 @@ function UserGameList({ userId }: { userId: number }) {
     () => ({
       status: [GameStatus.Enum.ENDED],
       userId: userId,
-      order: ["id", "DESC"],
+      order: ["updatedAt", "DESC"],
     }),
     [userId],
   );
