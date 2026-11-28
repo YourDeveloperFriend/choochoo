@@ -53,13 +53,7 @@ export type CustomDiscordWebHookSetting = z.infer<
 export const WebHookSetting = z.object({
   method: z.literal(NotificationMethod.WEBHOOK),
   frequency: z.nativeEnum(NotificationFrequency),
-  webHookUrl: z
-    .string()
-    .min(1)
-    .url()
-    .refine((s) => !s.startsWith(DISCORD_PREFIX), {
-      message: 'Use "Discord Webhook" for discord webhooks',
-    }),
+  webHookUrl: z.string().min(1).url(),
   webHookUserId: z.string().min(1),
 });
 export type WebHookSetting = z.infer<typeof WebHookSetting>;
