@@ -40,14 +40,10 @@ export class TurnOrderHelper {
   }
 
   canUseTurnOrderPass(): boolean {
-    const hasTurnOrderPass =
+    return (
       this.currentPlayer().selectedAction === Action.TURN_ORDER_PASS &&
-      !this.turnOrderState().turnOrderPassUsed;
-    const wouldBeTheirTurnAgainAnyways =
-      this.remainingBiddersOrder().length === 2;
-    const canTurnOrderPass = hasTurnOrderPass && !wouldBeTheirTurnAgainAnyways;
-
-    return canTurnOrderPass;
+      !this.turnOrderState().turnOrderPassUsed
+    );
   }
 
   remainingBiddersOrder(): PlayerColor[] {
