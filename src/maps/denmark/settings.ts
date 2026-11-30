@@ -37,7 +37,7 @@ export class DenmarkMapSettings implements MapSettings {
   static readonly key = "denmark";
   readonly key = DenmarkMapSettings.key;
   readonly name = "Denmark";
-  readonly designer = "J. C. Lawrence";
+  readonly designer = "JC Lawrence";
   readonly implementerId = JACK;
   readonly minPlayers = 3;
   readonly maxPlayers = 6;

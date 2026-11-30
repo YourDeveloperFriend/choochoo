@@ -1,7 +1,7 @@
 import { Key } from "../../engine/framework/key";
 import z from "zod";
 import { BuildPhase } from "../../engine/build/phase";
-import { inject, injectState } from "../../engine/framework/execution_context";
+import { injectState } from "../../engine/framework/execution_context";
 import { assert } from "../../utils/validate";
 import {
   ConnectCitiesAction,
@@ -15,9 +15,7 @@ import { BuildAction, BuildData } from "../../engine/build/build";
 import { Land } from "../../engine/map/location";
 import { Direction } from "../../engine/state/tile";
 import { TrackInfo } from "../../engine/map/track";
-import { City } from "../../engine/map/city";
 import { PlayerColor } from "../../engine/state/player";
-import { MoveValidator, RouteInfo } from "../../engine/move/validator";
 
 const FERRY_CLAIM_COUNT = new Key("FERRY_CLAIM_COUNT", {
   parse: z.number().parse,
@@ -134,23 +132,8 @@ export class DenmarkBuildValidator extends Validator {
 }
 
 export class DenmarkBuildAction extends BuildAction {
-  private readonly moveValidator = inject(MoveValidator);
-
   process(data: BuildData): boolean {
     const result = super.process(data);
-
-    // Validate that this build has not resulted in any player having multiple direct links between two locations
-    for (const space of this.grid().values()) {
-      if (space instanceof City || space.hasTown()) {
-        const routes = this.moveValidator.findRoutesFromLocation(
-          space.coordinates,
-        );
-        assert(!hasDuplicateOwnedRoute(routes), {
-          invalidInput:
-            "A player cannot have multiple direct routes between two locations",
-        });
-      }
-    }
 
     // When a player builds a ferry-link connection from a town, they do not get ownership of the track.
     // Unset the ownership on the built link if this is applicable.
@@ -172,20 +155,4 @@ export class DenmarkBuildAction extends BuildAction {
 
     return result;
   }
-}
-
-function hasDuplicateOwnedRoute(routes: RouteInfo[]): boolean {
-  for (let i = 0; i < routes.length; i++) {
-    const a = routes[i];
-    if (a.owner === undefined) {
-      continue;
-    }
-    for (let j = i + 1; j < routes.length; j++) {
-      const b = routes[j];
-      if (a.destination.equals(b.destination) && a.owner === b.owner) {
-        return true;
-      }
-    }
-  }
-  return false;
 }

@@ -22,7 +22,7 @@ export class LondonMapSettings implements MapSettings {
   static readonly key = "london";
   readonly key = LondonMapSettings.key;
   readonly name = "London";
-  readonly designer = "J. C. Lawrence";
+  readonly designer = "JC Lawrence";
   readonly implementerId = JACK;
   readonly minPlayers = 3;
   readonly maxPlayers = 6;

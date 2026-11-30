@@ -11,6 +11,12 @@ export class DenmarkViewSettings
   extends DenmarkMapSettings
   implements MapViewSettings
 {
+  publisher = {
+    name: "Neon Comet Games",
+    role: "Published by",
+    logoSrc: "/static/ncg_logo.svg",
+    purchaseUrl: "https://neoncometgames.com/product/spring-2026-aos-set/",
+  };
   getMapRules = DenmarkRules;
   getTexturesLayer = DenmarkRivers;
 

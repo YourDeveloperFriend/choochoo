@@ -19,10 +19,6 @@ export function DenmarkRules() {
         </li>
         <li>The color of Europe is randomly determined during setup.</li>
         <li>
-          The same player may not build multiple direct connections between the
-          same two locations (towns or cities).
-        </li>
-        <li>
           The aqua spaces are bays/fjords and cost $4 to build on. Towns cost
           their terrain price plus $1 per exit. All tile upgrades are $3.
         </li>
