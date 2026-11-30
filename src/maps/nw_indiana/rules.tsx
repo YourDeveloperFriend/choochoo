@@ -14,8 +14,7 @@ export function NwIndianaRules() {
           and goods being delivered to Chicago can enter from any of the hexes.
         </li>
         <li>
-          <b>Shares:</b> the first 8 shares issued (including the 2 your start
-          with) give you $5. Shares 9-15 give you $6 each.
+          <b>Shares:</b> the maximum number of shares is 20 (instead of 15).
         </li>
         <li>
           <b>Construction (odd turns):</b> during the Move Goods phase, players

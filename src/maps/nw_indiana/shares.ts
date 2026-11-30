@@ -1,23 +1,7 @@
-import { TakeSharesAction } from "../../engine/shares/take_shares";
-import { PlayerData } from "../../engine/state/player";
+import { ShareHelper } from "../../engine/shares/share_helper";
 
-export class NwIndianaTakeSharesAction extends TakeSharesAction {
-  calculateMoneyForAdditionalShares(
-    player: PlayerData,
-    numShares: number,
-  ): number {
-    let money = 0;
-    for (
-      let share = player.shares + 1;
-      share <= player.shares + numShares;
-      share++
-    ) {
-      if (share <= 8) {
-        money += 5;
-      } else {
-        money += 6;
-      }
-    }
-    return money;
+export class NwIndianaShareHelper extends ShareHelper {
+  getMaxShares(): number {
+    return 20;
   }
 }

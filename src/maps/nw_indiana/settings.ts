@@ -12,7 +12,7 @@ import { NwIndianaActionNamingProvider } from "./actions";
 import { NwIndianaDiscountManager } from "./build";
 import { map } from "./grid";
 import { NwIndianaMoveHelper } from "./move";
-import { NwIndianaTakeSharesAction } from "./shares";
+import { NwIndianaShareHelper } from "./shares";
 
 export class NwIndianaMapSettings implements MapSettings {
   readonly key = "nw-indiana";
@@ -41,7 +41,7 @@ export class NwIndianaMapSettings implements MapSettings {
       NwIndianaActionNamingProvider,
       NwIndianaDiscountManager,
       NwIndianaMoveHelper,
-      NwIndianaTakeSharesAction,
+      NwIndianaShareHelper,
     ];
   }
 
