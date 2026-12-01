@@ -35,6 +35,7 @@ export class DetroitStarter extends GameStarter {
     bag: Good[],
     _: Good | Good[],
     __: boolean,
+    _playerCount: number,
   ): Good[] {
     return draw(1, bag);
   }

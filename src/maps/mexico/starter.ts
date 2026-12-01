@@ -52,6 +52,7 @@ export class MexicoStarter extends GameStarter {
     bag: Good[],
     cityColor: Good | Good[],
     urbanized: boolean,
+    _playerCount: number,
   ): Array<undefined | Good> {
     return drawYBP(urbanized ? 1 : 3, bag);
   }

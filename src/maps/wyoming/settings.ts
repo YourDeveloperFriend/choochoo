@@ -10,14 +10,14 @@ import { Module } from "../../engine/module/module";
 import { Action } from "../../engine/state/action";
 import { AvailableActionsModule } from "../../modules/available_actions";
 import { WyomingActionNamingProvider } from "./actions";
+import { WyomingBuildAction } from "./build";
 import { WyomingBuildCostCalculator } from "./cost";
 import { WyomingGoodsGrowthPhase } from "./goods_growth";
 import { map } from "./grid";
-import { WyomingMoveHelper, WyomingSelectAction } from "./locomotive";
+import { WyomingAllowedActions, WyomingMoveHelper } from "./locomotive";
 import { WyomingMoveAction } from "./move";
 import { WyomingRoundEngine } from "./round";
 import { WyomingStarter } from "./starter";
-import { WyomingTurnOrderPhase } from "./turn_order";
 import { WyomingTurnOrderHelper } from "./turn_order_helper";
 
 export class WyomingMapSettings implements MapSettings {
@@ -48,12 +48,12 @@ export class WyomingMapSettings implements MapSettings {
       WyomingRoundEngine,
       WyomingBuildCostCalculator,
       WyomingGoodsGrowthPhase,
-      WyomingSelectAction,
+      WyomingAllowedActions,
+      WyomingBuildAction,
       WyomingMoveHelper,
       WyomingActionNamingProvider,
       WyomingMoveAction,
       WyomingStarter,
-      WyomingTurnOrderPhase,
       WyomingTurnOrderHelper,
     ];
   }
