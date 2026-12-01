@@ -21,6 +21,7 @@ export class AlabamaRailwaysStarter extends GameStarter {
     bag: Good[],
     cityColor: Good | Good[],
     urbanized: boolean,
+    _playerCount: number,
   ): Good[] {
     const normalized = Array.isArray(cityColor) ? cityColor : [cityColor];
     const array: Good[] = [];

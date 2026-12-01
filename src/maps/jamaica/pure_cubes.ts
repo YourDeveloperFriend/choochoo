@@ -28,6 +28,7 @@ export class JamaicaStarter extends GameStarter {
     bag: Good[],
     cityColor: Good | Good[],
     _: boolean,
+    _playerCount: number,
   ): Good[] {
     return this.drawRespectingColor(bag, cityColor, 2);
   }

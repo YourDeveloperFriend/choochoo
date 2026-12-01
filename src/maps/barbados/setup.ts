@@ -28,6 +28,7 @@ export class BarbadosStarter extends GameStarter {
     bag: Good[],
     cityColor: Good | Good[],
     urbanized: boolean,
+    _playerCount: number,
   ): Array<undefined | Good> {
     const cityColorNormalized = Array.isArray(cityColor)
       ? cityColor[0]

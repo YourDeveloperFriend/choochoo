@@ -96,7 +96,12 @@ export class GameStarter {
       goods: this.getPlacedGoodsFor(bag, playerCount, location),
       onRoll: location.onRoll.map((onRollData) => ({
         ...onRollData,
-        goods: this.getGoodsGrowthGoodsFor(bag, location.color, false),
+        goods: this.getGoodsGrowthGoodsFor(
+          bag,
+          location.color,
+          false,
+          playerCount,
+        ),
       })),
     };
   }
@@ -175,7 +180,12 @@ export class GameStarter {
         color,
         onRoll: [
           {
-            goods: this.getGoodsGrowthGoodsFor(bag, color, true),
+            goods: this.getGoodsGrowthGoodsFor(
+              bag,
+              color,
+              true,
+              this.players().length,
+            ),
             group,
             onRoll,
           },
@@ -191,6 +201,7 @@ export class GameStarter {
     bag: Good[],
     cityColor: Good | Good[],
     urbanized: boolean,
+    _playerCount: number,
   ): Array<undefined | Good> {
     if (!this.isGoodsGrowthEnabled()) {
       return [];

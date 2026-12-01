@@ -26,6 +26,7 @@ export class OahuGameStarter extends GameStarter {
     bag: Good[],
     cityColor: Good | Good[],
     urbanized: boolean,
+    _playerCount: number,
   ): Array<undefined | Good> {
     if (urbanized) {
       return [];

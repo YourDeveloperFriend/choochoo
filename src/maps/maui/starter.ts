@@ -32,11 +32,12 @@ export class MauiGameStarter extends GameStarter {
     bag: Good[],
     cityColor: Good | Good[],
     urbanized: boolean,
+    playerCount: number,
   ): Array<undefined | Good> {
     if (urbanized) {
       return [];
     }
-    return super.getGoodsGrowthGoodsFor(bag, cityColor, urbanized);
+    return super.getGoodsGrowthGoodsFor(bag, cityColor, urbanized, playerCount);
   }
 
   /** Every town starts with one cube. */

@@ -63,6 +63,7 @@ export class MinasGeraesStarter extends GameStarter {
     bag: Good[],
     cityColor: Good | Good[],
     urbanized: boolean,
+    _playerCount: number,
   ): Array<undefined | Good> {
     let drawn: Good[];
     if (
