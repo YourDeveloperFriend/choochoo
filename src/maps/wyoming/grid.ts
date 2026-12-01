@@ -15,7 +15,7 @@ export const map = grid<SpaceData>([
   [
     MOUNTAIN,
     MOUNTAIN,
-    city("Rock Springs", BLUE, black(2), 2),
+    city("Rock Springs", PURPLE, black(2), 2),
     MOUNTAIN,
     MOUNTAIN,
     DARK_MOUNTAIN,
@@ -58,7 +58,7 @@ export const map = grid<SpaceData>([
     city("Jackson", RED, black(1), 2),
     DARK_MOUNTAIN,
     MOUNTAIN,
-    city("Thermopolis", PURPLE, black(3), 2),
+    city("Thermopolis", BLUE, black(3), 2),
     MOUNTAIN,
     PLAIN,
     PLAIN,
