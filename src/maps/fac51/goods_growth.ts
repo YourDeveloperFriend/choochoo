@@ -10,7 +10,7 @@ import { GoodZod, allGoods, goodToString } from "../../engine/state/good";
 import { PlayerColor } from "../../engine/state/player";
 import { CoordinatesZod } from "../../utils/coordinates";
 import { assert } from "../../utils/validate";
-import { DELIVERY_SPACES } from "./state";
+import { getDeliveryCities } from "./state";
 
 const ChangeDeliveryData = z.object({
   coordinates: CoordinatesZod,
@@ -28,15 +28,16 @@ export class ChangeDeliveryAction
   private readonly log = inject(Log);
 
   validate(data: ChangeDeliveryData): void {
-    assert(DELIVERY_SPACES.includes(data.coordinates), {
+    const deliveries = getDeliveryCities(this.grid());
+    const city = deliveries.find(
+      (city) => city.coordinates === data.coordinates,
+    );
+    assert(city != null, {
       invalidInput: "Choose a delivery space",
     });
-    const previous = this.grid().get(data.coordinates)!.getGoods()[0];
+    const previous = city.getGoods()[0];
     assert(
-      DELIVERY_SPACES.filter(
-        (coordinates) =>
-          this.grid().get(coordinates)!.getGoods()[0] === previous,
-      ).length === 2,
+      deliveries.filter((city) => city.getGoods()[0] === previous).length === 2,
       { invalidInput: "Only a duplicated colour may be replaced" },
     );
     assert(allGoods.has(data.good) && data.good !== previous, {
@@ -45,6 +46,7 @@ export class ChangeDeliveryAction
   }
 
   process(data: ChangeDeliveryData): boolean {
+    // FAC51 does not use the goods bag: Production changes a reusable colour marker.
     this.gridHelper.update(data.coordinates, (space) => {
       space.goods = [data.good];
     });
@@ -56,6 +58,7 @@ export class ChangeDeliveryAction
 }
 
 export class Fac51GoodsGrowthPhase extends GoodsGrowthPhase {
+  private readonly grid = injectGrid();
   configureActions(): void {
     this.installAction(ChangeDeliveryAction);
     this.installAction(PassAction);
@@ -70,11 +73,10 @@ export class Fac51GoodsGrowthPhase extends GoodsGrowthPhase {
   }
 
   onEnd(): void {
-    const markers = DELIVERY_SPACES.map(
-      (coordinates) => this.gridHelper.lookup(coordinates)!.getGoods()[0],
-    );
-    for (const [index, coordinates] of DELIVERY_SPACES.entries()) {
-      this.gridHelper.update(coordinates, (space) => {
+    const deliveries = getDeliveryCities(this.grid());
+    const markers = deliveries.map((city) => city.getGoods()[0]);
+    for (const [index, city] of deliveries.entries()) {
+      this.gridHelper.update(city.coordinates, (space) => {
         space.goods = [markers[(index + markers.length - 1) % markers.length]];
       });
     }

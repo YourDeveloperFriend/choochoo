@@ -60,7 +60,7 @@ export interface MapSettings {
   readonly key: GameKey;
   readonly name: string;
   readonly designer: string;
-  readonly implementerId: number;
+  readonly implementerId?: number;
   readonly minPlayers: number;
   readonly maxPlayers: number;
   readonly bestAt?: string;

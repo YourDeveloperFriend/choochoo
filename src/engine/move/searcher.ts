@@ -4,12 +4,14 @@ import { peek } from "../../utils/functions";
 import { inject } from "../framework/execution_context";
 import { injectGrid } from "../game/state";
 import { PlayerData } from "../state/player";
+import { MoveHelper } from "./helper";
 import { MoveData } from "./move";
 import { MoveValidator, RouteInfo } from "./validator";
 
 export class MoveSearcher {
   private readonly grid = injectGrid();
   private readonly validator = inject(MoveValidator);
+  private readonly helper = inject(MoveHelper);
 
   findAllRoutes(player: PlayerData): MoveData[] {
     const allRoutes: MoveData[] = [];
@@ -42,12 +44,13 @@ export class MoveSearcher {
       this.validator.validatePartial(player, partialPath),
     );
 
-    if (endErrorMessage == null && partialErrorMessage == null) {
-      return [partialPath];
-    }
-
     if (partialErrorMessage != null) {
       return [];
+    }
+
+    const completedRoutes = endErrorMessage == null ? [partialPath] : [];
+    if (completedRoutes.length > 0 && !this.helper.canSkipDelivery()) {
+      return completedRoutes;
     }
 
     const fromCoordinates =
@@ -58,18 +61,20 @@ export class MoveSearcher {
       cache.get(fromCoordinates) ||
       this.validator.findRoutesFromLocation(fromCoordinates);
     cache.set(fromCoordinates, routes);
-    return routes.flatMap((route) => {
-      const newPath: MoveData = {
-        ...partialPath,
-        path: partialPath.path.concat([
-          {
-            endingStop: route.destination,
-            owner: route.owner,
-          },
-        ]),
-      };
-      return this.findAllRoutesForGood(cache, player, newPath);
-    });
+    return completedRoutes.concat(
+      routes.flatMap((route) => {
+        const newPath: MoveData = {
+          ...partialPath,
+          path: partialPath.path.concat([
+            {
+              endingStop: route.destination,
+              owner: route.owner,
+            },
+          ]),
+        };
+        return this.findAllRoutesForGood(cache, player, newPath);
+      }),
+    );
   }
 
   private getErrorMessage(fn: () => void): string | undefined {

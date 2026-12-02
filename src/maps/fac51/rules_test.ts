@@ -1,5 +1,3 @@
-import { readFileSync } from "fs";
-import { resolve } from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BuildCostCalculator } from "../../engine/build/cost";
 import { UrbanizeAction } from "../../engine/build/urbanize";
@@ -9,6 +7,7 @@ import { setInjectionContext } from "../../engine/framework/execution_context";
 import { InjectionContext } from "../../engine/framework/inject";
 import { StateStore } from "../../engine/framework/state";
 import { GameMemory } from "../../engine/game/game_memory";
+import { Log } from "../../engine/game/log";
 import { GameEngine } from "../../engine/game/game";
 import { PHASE } from "../../engine/game/phase";
 import { PlayerHelper } from "../../engine/game/player";
@@ -19,6 +18,7 @@ import {
   BAG,
   CURRENT_PLAYER,
   GRID,
+  INTER_CITY_CONNECTIONS,
   injectAllPlayersUnsafe,
   injectGrid,
 } from "../../engine/game/state";
@@ -26,6 +26,7 @@ import { GoodsGrowthPhase } from "../../engine/goods_growth/phase";
 import { MoveAction, MoveData } from "../../engine/move/move";
 import { MoveInterceptor } from "../../engine/move/interceptor";
 import { MoveSearcher } from "../../engine/move/searcher";
+import { MoveHelper } from "../../engine/move/helper";
 import { MoveValidator } from "../../engine/move/validator";
 import { AllowedActions } from "../../engine/select_action/allowed_actions";
 import { Action } from "../../engine/state/action";
@@ -47,12 +48,11 @@ import { BLOCKED_ACTIONS } from "./actions";
 import { ChangeDeliveryAction } from "./goods_growth";
 import { map } from "./grid";
 import {
-  DELIVERY_SPACES,
+  getDeliveryCities,
   MANIFEST,
   MANIFEST_PENALTIES,
   NEW_CITY_SUPPLY,
 } from "./state";
-import { Fac51StateStore } from "./state_store";
 import { Fac51UrbanizeAction } from "./urbanize";
 
 const RED = PlayerColor.RED;
@@ -77,14 +77,16 @@ describe("FAC51", () => {
 
   afterEach(() => setInjectionContext());
 
+  function deliveryCoordinates() {
+    return getDeliveryCities(injectGrid()()).map((city) => city.coordinates);
+  }
+
   function markers() {
-    return DELIVERY_SPACES.map(
-      (coordinates) => injectGrid()().get(coordinates)!.getGoods()[0],
-    );
+    return getDeliveryCities(injectGrid()()).map((city) => city.getGoods()[0]);
   }
 
   function fixture(firstGoods: Good[] = [], lastGoods: Good[] = []) {
-    const start = DELIVERY_SPACES[0];
+    const start = deliveryCoordinates()[0];
     const positions = Array.from({ length: 5 }, (_, step) =>
       Coordinates.from({ q: start.q, r: start.r - step }),
     );
@@ -150,28 +152,44 @@ describe("FAC51", () => {
     return { player, move, positions };
   }
 
-  it("preserves every SVG hex, its position and terrain role", () => {
-    const svg = readFileSync(resolve(__dirname, "board.svg"), "utf8");
-    const hexes = [...svg.matchAll(/<g\b[^>]*data-type="[^"]*"[^>]*>/g)];
+  it("preserves the original board's hex positions and terrain roles", () => {
+    // Original SVG layout: first r coordinate, then one role per hex in each q row.
+    // D = delivery endpoint, C = assembly station, T = crane, . = plain, space = gap.
+    const rows = [
+      [11, "D.    .D"],
+      [10, "....T...."],
+      [10, "........"],
+      [9, "..C...C.."],
+      [8, "T........T"],
+      [7, "....T.T...."],
+      [5, ".............."],
+      [4, "D..C.T.C.T.C..D"],
+      [4, ".............."],
+      [5, "....T.T...."],
+      [5, "T........T"],
+      [5, "..C...C.."],
+      [5, "........"],
+      [4, "....T...."],
+      [4, "D.    .D"],
+    ] as const;
     expect(map.size).toBe(145);
-    expect(hexes).toHaveLength(map.size);
-    for (const [tag] of hexes) {
-      const attr = (name: string) =>
-        tag.match(new RegExp(`${name}="([^"]*)"`))![1];
-      const q = 25 - Number(attr("data-row"));
-      const r = Math.round(
-        ((Number(attr("data-x")) - 553.5125) / 16.8875 + 15 - q) / 2,
-      );
-      const space = map.get(Coordinates.from({ q, r }));
-      expect(space).toBeDefined();
-      if (attr("data-type") === "city") {
-        expect(space!.type).toBe(SpaceType.CITY);
-      } else if (attr("data-type") === "town") {
-        expect(space!.type !== SpaceType.CITY && space!.townName).toBeTruthy();
-      } else if (attr("data-terrain") === "mountain") {
-        expect(space!.mapSpecific?.delivery).toBe(true);
-      } else {
-        expect(space!.type).toBe(SpaceType.PLAIN);
+    for (const [q, [firstR, roles]] of rows.entries()) {
+      for (const [offset, role] of [...roles].entries()) {
+        const space = map.get(Coordinates.from({ q, r: firstR + offset }));
+        if (role === " ") {
+          expect(space).toBeUndefined();
+          continue;
+        }
+        expect(space).toBeDefined();
+        if (role === "C" || role === "D") {
+          expect(space!.type).toBe(SpaceType.CITY);
+          expect(space!.mapSpecific?.delivery === true).toBe(role === "D");
+        } else {
+          expect(space!.type).toBe(SpaceType.PLAIN);
+          expect(space!.type !== SpaceType.CITY && !!space!.townName).toBe(
+            role === "T",
+          );
+        }
       }
     }
   });
@@ -231,7 +249,7 @@ describe("FAC51", () => {
 
   it("forbids building on delivery endpoints", () => {
     expect(
-      context.get(Validator).getInvalidBuildReason(DELIVERY_SPACES[0], {
+      context.get(Validator).getInvalidBuildReason(deliveryCoordinates()[0], {
         tileType: SimpleTileType.STRAIGHT,
         orientation: Direction.TOP,
         playerColor: RED,
@@ -243,6 +261,7 @@ describe("FAC51", () => {
     const { move, positions } = fixture([Good.RED]);
     context.get(MoveValidator).validate(injectAllPlayersUnsafe()()[0], move);
     const bag = [...state.get(BAG)];
+    const manifest = state.get(MANIFEST);
     context.get(MoveAction).process(move);
     expect(injectGrid()().get(positions[0])!.getGoods()).toEqual([Good.RED]);
     expect(injectGrid()().get(positions[2])!.getGoods()).toEqual([Good.RED]);
@@ -251,6 +270,7 @@ describe("FAC51", () => {
       1, 1,
     ]);
     expect(state.get(MANIFEST).get(RED)).toBe(0);
+    expect(state.get(MANIFEST)).toBe(manifest);
     expect(state.get(BAG)).toEqual(bag);
   });
 
@@ -320,20 +340,55 @@ describe("FAC51", () => {
 
   it("finds both a short delivery and a longer route that spends a Manifest step", () => {
     const { player, positions } = fixture();
-    // This fixture retains one supply endpoint, so make the unused marker endpoints empty.
-    const cells = new Map(state.get(GRID));
-    for (const coordinates of DELIVERY_SPACES.slice(1)) {
-      cells.set(coordinates, {
-        ...city("Supply", [], undefined, 0),
-        mapSpecific: { delivery: true },
-      });
-    }
-    state.set(GRID, cells);
     const moves = context.get(MoveSearcher).findAllRoutes(player);
     expect(moves.map((move) => move.path.length).sort()).toEqual([1, 2]);
     expect(
       moves.some((move) => move.path.at(-1)!.endingStop === positions[4]),
     ).toBe(true);
+    expect(
+      context
+        .get(MoveSearcher)
+        .findAllRoutes({ ...player, locomotive: 1 })
+        .map((move) => move.path.length),
+    ).toEqual([1]);
+    state.set(MANIFEST, new Map([[RED, 6]]));
+    expect(
+      context
+        .get(MoveSearcher)
+        .findAllRoutes(player)
+        .map((move) => move.path.length),
+    ).toEqual([1]);
+  });
+
+  it("does not offer retained assembly goods as delivery origins", () => {
+    const { player, move } = fixture([Good.RED]);
+    expect(context.get(MoveSearcher).findAllRoutes(player)).toEqual([move]);
+  });
+
+  it("keeps the ordinary route search stopping at the first eligible city", () => {
+    const { player, positions } = fixture();
+    const cells = new Map(state.get(GRID));
+    cells.set(positions[2], city("First red city", Good.RED, undefined, 0));
+    cells.set(positions[4], city("Second red city", Good.RED, undefined, 0));
+    const ordinary = new InjectionContext("rust-belt");
+    setInjectionContext(ordinary);
+    try {
+      ordinary
+        .get(GameMemory)
+        .setGame({ id: 2, gameKey: "rust-belt", variant: {} });
+      const ordinaryState = ordinary.get(StateStore);
+      ordinaryState.init(GRID, cells);
+      ordinaryState.init(INTER_CITY_CONNECTIONS, []);
+      expect(ordinary.get(MoveHelper).canSkipDelivery()).toBe(false);
+      expect(
+        ordinary
+          .get(MoveSearcher)
+          .findAllRoutes(player)
+          .map((move) => move.path.map((step) => step.endingStop)),
+      ).toEqual([[positions[2]]]);
+    } finally {
+      setInjectionContext(context);
+    }
   });
 
   it("offers Production only to its owner and rotates markers without any goods growth", () => {
@@ -354,7 +409,39 @@ describe("FAC51", () => {
     expect(markers()).toEqual(before);
   });
 
-  it("Production changes only one duplicated marker to a different valid colour", () => {
+  it("finds and rotates delivery markers on the current grid in printed clockwise order", () => {
+    const grid = injectGrid()();
+    const deliveries = getDeliveryCities(grid);
+    expect(deliveries.map((city) => city.name())).toEqual(
+      [5, 3, 2, 1, 4, 6].map((number) => `Deliveries ${number}`),
+    );
+    const first = deliveries[0];
+    const relocated = Coordinates.from({ q: 30, r: 30 });
+    const cells = new Map(state.get(GRID));
+    // Leave a city with the same printed name, but without a delivery marker.
+    cells.set(first.coordinates, {
+      ...first.data,
+      mapSpecific: { delivery: false },
+    });
+    cells.set(relocated, { ...first.data, goods: [Good.BLACK] });
+    state.set(GRID, new Map([...cells].reverse()));
+
+    const currentGrid = injectGrid()();
+    const current = getDeliveryCities(currentGrid);
+    expect(current.map((city) => city.coordinates)).toEqual([
+      relocated,
+      ...deliveries.slice(1).map((city) => city.coordinates),
+    ]);
+    expect(current[0]).toBe(currentGrid.get(relocated));
+    expect(current[0].getGoods()).toEqual([Good.BLACK]);
+
+    const before = markers();
+    context.get(GoodsGrowthPhase).onEnd();
+    expect(markers()).toEqual([before[5], ...before.slice(0, 5)]);
+  });
+
+  it("Production changes only one duplicated marker without using the goods bag", () => {
+    state.set(BAG, []);
     const before = markers();
     const duplicate = before.find(
       (good) => before.filter((other) => other === good).length === 2,
@@ -365,25 +452,34 @@ describe("FAC51", () => {
     const action = context.get(ChangeDeliveryAction);
     expect(() =>
       action.validate({
-        coordinates: DELIVERY_SPACES[uniqueIndex],
+        coordinates: deliveryCoordinates()[uniqueIndex],
         good: replacement,
       }),
     ).toThrow(/duplicated/);
     expect(() =>
-      action.validate({ coordinates: DELIVERY_SPACES[index], good: duplicate }),
+      action.validate({
+        coordinates: deliveryCoordinates()[index],
+        good: duplicate,
+      }),
     ).toThrow(/different/);
-    const data = { coordinates: DELIVERY_SPACES[index], good: replacement };
+    const data = {
+      coordinates: deliveryCoordinates()[index],
+      good: replacement,
+    };
     action.validate(data);
     state.upsert(CURRENT_PLAYER, injectAllPlayersUnsafe()()[0].color);
     action.process(data);
     expect(markers()[index]).toBe(replacement);
     expect(new Set(markers())).toEqual(new Set(allGoods));
+    expect(state.get(BAG)).toEqual([]);
+    context.get(GoodsGrowthPhase).onEnd();
+    expect(state.get(BAG)).toEqual([]);
   });
 
   it("urbanises a town as an empty colourless assembly station", () => {
     const { positions } = fixture();
     const cells = new Map(state.get(GRID));
-    cells.set(positions[4], town("Crane"));
+    cells.set(positions[4], { ...town("Crane"), goods: [Good.RED] });
     state.set(GRID, cells);
     state.init(BUILD_STATE, {
       previousBuilds: [],
@@ -400,6 +496,37 @@ describe("FAC51", () => {
     expect(station.goods).toEqual([]);
     expect(state.get(AVAILABLE_CITIES)).toHaveLength(1);
     expect(state.get(NEW_CITY_SUPPLY)).toBe(7);
+    expect(state.get(BUILD_STATE).hasUrbanized).toBe(true);
+    expect(context.get(Log).dump().at(-1)).toContain(
+      "places a colourless city in Crane",
+    );
+  });
+
+  it("retains standard urbanisation ownership of connecting unowned track", () => {
+    const { positions } = fixture();
+    const cells = new Map(state.get(GRID));
+    cells.set(positions[2], town("Crane"));
+    cells.set(positions[3], {
+      type: SpaceType.PLAIN,
+      tile: {
+        tileType: SimpleTileType.STRAIGHT,
+        orientation: Direction.TOP,
+        owners: [undefined],
+      },
+    });
+    state.set(GRID, cells);
+    state.init(BUILD_STATE, {
+      previousBuilds: [],
+      buildCount: 3,
+      hasUrbanized: false,
+      danglers: [],
+    });
+    const action = context.get(UrbanizeAction);
+    const data = { coordinates: positions[2], cityIndex: 0 };
+    action.validate(data);
+    expect(action.process(data)).toBe(true);
+    expect(state.get(GRID).get(positions[3])!.tile!.owners).toEqual([RED]);
+    expect(state.get(BUILD_STATE).buildCount).toBe(3);
   });
 
   it("uses FAC51 urbanisation only for FAC51, leaving every other map's action intact", () => {
@@ -413,7 +540,6 @@ describe("FAC51", () => {
       expect(otherContext.get(UrbanizeAction)).not.toBeInstanceOf(
         Fac51UrbanizeAction,
       );
-      expect(otherContext.get(StateStore)).not.toBeInstanceOf(Fac51StateStore);
     }
   });
 
@@ -457,20 +583,26 @@ describe("FAC51", () => {
     ).toThrow();
   });
 
-  it("loads old games and undo snapshots with one choice and the exact remaining supply", () => {
-    const old = JSON.parse(state.serialize());
-    delete old.gameData[NEW_CITY_SUPPLY.name];
-    old.gameData[AVAILABLE_CITIES.name] = Array.from({ length: 6 }, () => ({
-      color: [],
-      goods: [],
-      onRoll: [],
-    }));
-    state.merge(JSON.stringify(old));
+  it("restores current saves and undo snapshots using the standard state store", () => {
+    expect(state.constructor).toBe(StateStore);
+    const color = injectAllPlayersUnsafe()()[0].color;
+    const initial = state.serialize();
+    state.set(NEW_CITY_SUPPLY, 6);
+    state.update(MANIFEST, (levels) => levels.set(color, 2));
+    const saved = state.serialize();
+
+    state.reset();
+    state.merge(saved);
     expect(state.get(AVAILABLE_CITIES)).toHaveLength(1);
     expect(state.get(NEW_CITY_SUPPLY)).toBe(6);
-    const normalized = state.serialize();
-    state.merge(normalized);
-    expect(state.serialize()).toBe(normalized);
+    expect(state.get(MANIFEST).get(color)).toBe(2);
+    expect(JSON.parse(state.serialize())).toEqual(JSON.parse(saved));
+
+    state.merge(initial);
+    expect(state.get(AVAILABLE_CITIES)).toHaveLength(1);
+    expect(state.get(NEW_CITY_SUPPLY)).toBe(8);
+    expect(state.get(MANIFEST).get(color)).toBe(0);
+    expect(JSON.parse(state.serialize())).toEqual(JSON.parse(initial));
   });
 
   it("uses the supplied Manifest penalty scale", () => {
