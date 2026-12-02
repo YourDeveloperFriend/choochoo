@@ -147,6 +147,7 @@
   margin-bottom: 8px;
   padding: 2px 10px;
   background: #ffe51b;
+  color: #242825;
   border: 1px solid #242825;
   font-size: 20px;
   letter-spacing: 0.12em;
@@ -188,6 +189,34 @@
 .rulesClipboard li {
   margin: 0 0 10px;
   padding-left: 3px;
+}
+
+:global(.dark-mode) .manifestPanel,
+:global(.dark-mode) .rulesClipboard {
+  background: #242825;
+  color: #f5f2e6;
+  box-shadow:
+    0 4px 0 #101210,
+    0 7px 16px #0006;
+}
+
+:global(.dark-mode) .manifestTable th,
+:global(.dark-mode) .rulesClipboard h4 {
+  background: #343b35;
+  color: #f5f2e6;
+}
+
+:global(.dark-mode) .manifestTable th,
+:global(.dark-mode) .manifestTable td {
+  border-color: #747a70;
+}
+
+:global(.dark-mode) .rulesSheetHeader {
+  border-bottom-color: #747a70;
+}
+
+:global(.dark-mode) .eliminatedDisc {
+  color: #b9beb3;
 }
 
 @media (max-width: 600px) {

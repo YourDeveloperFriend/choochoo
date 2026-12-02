@@ -40,7 +40,7 @@ import { Fac51Rules } from "./rules";
 import { Fac51MapSettings } from "./settings";
 import * as factoryStyles from "./factory.module.css";
 import {
-  DELIVERY_SPACES,
+  getDeliveryCities,
   isDelivery,
   MANIFEST,
   MANIFEST_PENALTIES,
@@ -51,8 +51,6 @@ export class Fac51ViewSettings
   implements MapViewSettings
 {
   getMapRules = Fac51Rules;
-  hideImplementerCredit = true;
-  hideRiverEditor = true;
   spaceAfterMapHeader = true;
   playerCountNote = (
     <>
@@ -284,11 +282,11 @@ function DeliveryProduction() {
       </p>
     );
   }
-  const duplicated = DELIVERY_SPACES.filter((coordinates) => {
-    const good = grid.get(coordinates)!.getGoods()[0];
+  const deliveries = getDeliveryCities(grid);
+  const duplicated = deliveries.filter((city) => {
+    const good = city.getGoods()[0];
     return (
-      DELIVERY_SPACES.filter((other) => grid.get(other)!.getGoods()[0] === good)
-        .length === 2
+      deliveries.filter((other) => other.getGoods()[0] === good).length === 2
     );
   });
   return (
@@ -311,18 +309,15 @@ function DeliveryProduction() {
         </select>
       </label>
       <div>
-        {duplicated.map((coordinates) => (
+        {duplicated.map((city) => (
           <Button
-            key={coordinates.serialize()}
-            disabled={
-              isPending ||
-              passing ||
-              grid.get(coordinates)!.getGoods()[0] === selected
+            key={city.coordinates.serialize()}
+            disabled={isPending || passing || city.getGoods()[0] === selected}
+            onClick={() =>
+              emit({ coordinates: city.coordinates, good: selected })
             }
-            onClick={() => emit({ coordinates, good: selected })}
           >
-            Replace {grid.get(coordinates)!.name()} (
-            {goodToString(grid.get(coordinates)!.getGoods()[0])})
+            Replace {city.name()} ({goodToString(city.getGoods()[0])})
           </Button>
         ))}
         <Button disabled={isPending || passing} onClick={pass}>

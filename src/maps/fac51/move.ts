@@ -5,23 +5,19 @@ import { City } from "../../engine/map/city";
 import { MoveHelper } from "../../engine/move/helper";
 import { MoveInterceptor } from "../../engine/move/interceptor";
 import { MoveAction, MoveData } from "../../engine/move/move";
-import { MoveSearcher } from "../../engine/move/searcher";
-import { MoveValidator, RouteInfo } from "../../engine/move/validator";
+import { MoveValidator } from "../../engine/move/validator";
 import { allGoods, Good } from "../../engine/state/good";
 import { PlayerData } from "../../engine/state/player";
-import { Coordinates } from "../../utils/coordinates";
-import { InvalidInputError } from "../../utils/error";
 import { peek } from "../../utils/functions";
 import { assert } from "../../utils/validate";
-import {
-  DELIVERY_SPACES,
-  isDelivery,
-  MANIFEST,
-  MANIFEST_PENALTIES,
-} from "./state";
+import { isDelivery, MANIFEST, MANIFEST_PENALTIES } from "./state";
 
 export class Fac51MoveHelper extends MoveHelper {
   private readonly grid = injectGrid();
+
+  canSkipDelivery(): boolean {
+    return true;
+  }
 
   canDeliverTo(city: City, good: Good): boolean {
     return !isDelivery(city) && !city.getGoods().includes(good);
@@ -79,13 +75,13 @@ export class Fac51MoveAction extends MoveAction {
     this.gridHelper.update(action.startingCity, (space) => {
       space.goods = markerGoods;
     });
-    this.manifest.update((levels) => {
-      levels.set(
-        this.currentPlayer().color,
-        (levels.get(this.currentPlayer().color) ?? 0) + skipped,
-      );
-    });
     if (skipped > 0) {
+      this.manifest.update((levels) => {
+        levels.set(
+          this.currentPlayer().color,
+          (levels.get(this.currentPlayer().color) ?? 0) + skipped,
+        );
+      });
       this.log.currentPlayer(
         `skips ${skipped} assembly station(s), advancing ${skipped} Manifest level(s)`,
       );
@@ -123,59 +119,5 @@ export class Fac51PlayerHelper extends PlayerHelper {
       -MANIFEST_PENALTIES[this.manifestLevel(player)],
     );
     return breakdown;
-  }
-}
-
-export class Fac51MoveSearcher extends MoveSearcher {
-  private readonly facValidator = inject(MoveValidator);
-  private readonly facGrid = injectGrid();
-  private readonly helper = inject(MoveHelper);
-
-  findAllRoutes(player: PlayerData): MoveData[] {
-    const results: MoveData[] = [];
-    const cache = new Map<Coordinates, RouteInfo[]>();
-    const attempt = (fn: () => void): boolean => {
-      try {
-        fn();
-        return true;
-      } catch (error) {
-        if (error instanceof InvalidInputError) {
-          return false;
-        }
-        throw error;
-      }
-    };
-    const visit = (move: MoveData): void => {
-      if (!attempt(() => this.facValidator.validatePartial(player, move))) {
-        return;
-      }
-      if (attempt(() => this.facValidator.validateEnd(move))) {
-        results.push(move);
-      }
-      if (move.path.length >= this.helper.getLocomotive(player)) {
-        return;
-      }
-      const from = move.path.length
-        ? peek(move.path).endingStop
-        : move.startingCity;
-      const routes =
-        cache.get(from) ?? this.facValidator.findRoutesFromLocation(from);
-      cache.set(from, routes);
-      for (const route of routes) {
-        visit({
-          ...move,
-          path: [
-            ...move.path,
-            { endingStop: route.destination, owner: route.owner },
-          ],
-        });
-      }
-    };
-    for (const coordinates of DELIVERY_SPACES) {
-      for (const good of this.facGrid().get(coordinates)!.getGoods()) {
-        visit({ startingCity: coordinates, good, path: [] });
-      }
-    }
-    return results;
   }
 }

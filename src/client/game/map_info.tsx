@@ -2,7 +2,7 @@ import { GameKey } from "../../api/game_key";
 import { VariantConfig } from "../../api/variant_config";
 import { ViewRegistry } from "../../maps/view_registry";
 import { Username } from "../components/username";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Grid } from "../../engine/map/grid";
 import { HexGrid } from "../grid/hex_grid";
 import * as React from "react";
@@ -38,7 +38,7 @@ export function MapInfo({
         </li>
         {selectedMap.playerCountNote && <li>{selectedMap.playerCountNote}</li>}
         <li>Designer: {selectedMap.designer}</li>
-        {!selectedMap.hideImplementerCredit && (
+        {selectedMap.implementerId != null && (
           <li>
             Choo Choo Games implementation by:{" "}
             <Username useLink userId={selectedMap.implementerId} />
@@ -62,6 +62,7 @@ export function MapGridPreview({
   const [riverPath, setRiverPath] = useLocalStorage<RiverPath | undefined>(
     "riverPath",
   );
+  const [riverEditorExpanded, setRiverEditorExpanded] = useState(false);
 
   const selectedMap = useMemo(() => {
     return ViewRegistry.singleton.get(gameKey);
@@ -79,12 +80,16 @@ export function MapGridPreview({
     return null;
   }
 
-  const showEditor = showRiverEditor && !selectedMap.hideRiverEditor;
-
   return (
     <>
-      {showEditor && (
-        <RiverEditor path={riverPath} setRiverPath={setRiverPath} />
+      {showRiverEditor && (
+        <details
+          open={riverEditorExpanded}
+          onToggle={(event) => setRiverEditorExpanded(event.currentTarget.open)}
+        >
+          <summary>River editor</summary>
+          <RiverEditor path={riverPath} setRiverPath={setRiverPath} />
+        </details>
       )}
       <HexGrid
         key={gameKey}
@@ -93,7 +98,7 @@ export function MapGridPreview({
         grid={grid}
         fullMapVersion={true}
       >
-        {showEditor && (
+        {showRiverEditor && riverEditorExpanded && (
           <>
             <River path={riverPath} />
             <RiverDots path={riverPath} setRiverPath={setRiverPath} />

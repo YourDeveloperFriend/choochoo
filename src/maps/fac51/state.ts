@@ -1,9 +1,8 @@
 import z from "zod";
 import { Key, MapKey } from "../../engine/framework/key";
 import { City } from "../../engine/map/city";
+import { Grid } from "../../engine/map/grid";
 import { PlayerColorZod } from "../../engine/state/player";
-import { SpaceType } from "../../engine/state/location_type";
-import { map } from "./grid";
 
 export const MANIFEST = new MapKey(
   "fac51Manifest",
@@ -19,11 +18,18 @@ export function isDelivery(city: City): boolean {
   return city.data.mapSpecific?.delivery === true;
 }
 
-// Clockwise in the SVG, starting at the upper-right delivery space.
-export const DELIVERY_SPACES = [5, 3, 2, 1, 4, 6].map(
-  (number) =>
-    [...map].find(
-      ([, space]) =>
-        space.type === SpaceType.CITY && space.name === `Deliveries ${number}`,
-    )![0],
+// Printed clockwise order, starting at the upper-right delivery space.
+const CLOCKWISE_DELIVERY_NAMES = [5, 3, 2, 1, 4, 6].map(
+  (number) => `Deliveries ${number}`,
 );
+
+export function getDeliveryCities(grid: Grid): City[] {
+  return grid
+    .cities()
+    .filter(isDelivery)
+    .sort(
+      (a, b) =>
+        CLOCKWISE_DELIVERY_NAMES.indexOf(a.name() ?? "") -
+        CLOCKWISE_DELIVERY_NAMES.indexOf(b.name() ?? ""),
+    );
+}

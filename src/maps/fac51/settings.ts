@@ -1,5 +1,4 @@
 import {
-  JACK,
   MapSettings,
   PlayerCountRating,
   ReleaseStage,
@@ -13,20 +12,17 @@ import {
   Fac51MoveAction,
   Fac51MoveHelper,
   Fac51MoveInterceptor,
-  Fac51MoveSearcher,
   Fac51MoveValidator,
   Fac51PlayerHelper,
 } from "./move";
 import { Fac51RoundEngine } from "./round";
 import { Fac51GameStarter } from "./starter";
 import { Fac51UrbanizeAction } from "./urbanize";
-import { Fac51StateStore } from "./state_store";
 
 export class Fac51MapSettings implements MapSettings {
   readonly key = "fac51";
   readonly name = "FAC51";
   readonly designer = "Daniel Simpson";
-  readonly implementerId = JACK;
   readonly minPlayers = 4;
   readonly maxPlayers = 6;
   readonly playerCountRatings = {
@@ -49,11 +45,9 @@ export class Fac51MapSettings implements MapSettings {
       Fac51MoveInterceptor,
       Fac51MoveValidator,
       Fac51MoveAction,
-      Fac51MoveSearcher,
       Fac51PlayerHelper,
       Fac51GoodsGrowthPhase,
       Fac51UrbanizeAction,
-      Fac51StateStore,
     ];
   }
 }

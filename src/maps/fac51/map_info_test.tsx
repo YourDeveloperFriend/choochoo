@@ -25,7 +25,6 @@ it("shows FAC51's series link after its player count without implementation or d
   );
   const settings = new Fac51ViewSettings();
   expect(settings.stage).toBe(ReleaseStage.PRODUCTION);
-  expect(settings.hideRiverEditor).toBe(true);
 });
 
 it("keeps implementation credits and existing details on other maps", () => {

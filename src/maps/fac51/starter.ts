@@ -1,9 +1,11 @@
 import { injectState } from "../../engine/framework/execution_context";
 import { GameStarter } from "../../engine/game/starter";
+import { injectGrid } from "../../engine/game/state";
 import { allGoods } from "../../engine/state/good";
-import { DELIVERY_SPACES, MANIFEST, NEW_CITY_SUPPLY } from "./state";
+import { getDeliveryCities, MANIFEST, NEW_CITY_SUPPLY } from "./state";
 
 export class Fac51GameStarter extends GameStarter {
+  private readonly currentGrid = injectGrid();
   private readonly manifest = injectState(MANIFEST);
   private readonly newCitySupply = injectState(NEW_CITY_SUPPLY);
 
@@ -23,8 +25,10 @@ export class Fac51GameStarter extends GameStarter {
       ...colors,
       colors[this.random.random(colors.length)],
     ]);
-    for (const [index, coordinates] of DELIVERY_SPACES.entries()) {
-      this.gridHelper.update(coordinates, (space) => {
+    for (const [index, city] of getDeliveryCities(
+      this.currentGrid(),
+    ).entries()) {
+      this.gridHelper.update(city.coordinates, (space) => {
         space.goods = [markers[index]];
       });
     }

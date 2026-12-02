@@ -1,7 +1,6 @@
 import { useId } from "react";
 import { Rotate } from "../../client/components/rotation";
 import * as gridStyles from "../../client/grid/hex_grid.module.css";
-import { City } from "../../engine/map/city";
 import { Grid } from "../../engine/map/grid";
 import { Land } from "../../engine/map/location";
 import { Rotation } from "../../engine/game/map_settings";
@@ -16,7 +15,7 @@ import {
   TexturesProps,
   TownVisualProps,
 } from "../view_settings";
-import { DELIVERY_SPACES, isDelivery } from "./state";
+import { getDeliveryCities, isDelivery } from "./state";
 
 const YELLOW = "#ffe51b";
 const INK = "#242825";
@@ -231,15 +230,12 @@ export function Fac51Town({ town, center, size, rotation }: TownVisualProps) {
 
 /** The arrow order comes from the same clockwise list used by the rules engine. */
 export function rotationGeometry(grid: Grid, size: number) {
-  if (
-    !DELIVERY_SPACES.every(
-      (coordinates) => grid.get(coordinates) instanceof City,
-    )
-  ) {
+  const deliveries = getDeliveryCities(grid);
+  if (deliveries.length !== 6) {
     return undefined;
   }
-  const points = DELIVERY_SPACES.map((coordinates) =>
-    coordinatesToCenter(coordinates, size),
+  const points = deliveries.map((city) =>
+    coordinatesToCenter(city.coordinates, size),
   );
   const center = {
     x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
@@ -267,8 +263,8 @@ export function rotationGeometry(grid: Grid, size: number) {
     const start = pointAt(angle + gap);
     const end = pointAt(nextAngle - gap);
     return {
-      from: DELIVERY_SPACES[index],
-      to: DELIVERY_SPACES[(index + 1) % points.length],
+      from: deliveries[index].coordinates,
+      to: deliveries[(index + 1) % points.length].coordinates,
       path: `M ${start.x} ${start.y} A ${radius} ${radius} 0 0 1 ${end.x} ${end.y}`,
     };
   });

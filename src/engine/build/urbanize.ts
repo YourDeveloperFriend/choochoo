@@ -85,6 +85,7 @@ export class UrbanizeAction implements ActionProcessor<UrbanizeData> {
     }
 
     const cityDesc = city.onRoll.length > 0 ? `city ${toLetter(city.onRoll[0])}` :
+        (Array.isArray(city.color) && city.color.length === 0) ? 'a colourless city' :
         (city.color instanceof Array ? `a ${goodToString(city.color[0])} city` : `a ${goodToString(city.color)} city`);
 
     this.log.currentPlayer(`places ${cityDesc} in ${this.grid().displayName(data.coordinates)}`);
