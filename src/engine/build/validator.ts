@@ -145,6 +145,10 @@ export class Validator {
     return 8;
   }
 
+  remainingTownDiscs(): number {
+    return this.townDiscCount() - this.grid().countTownDiscs();
+  }
+
   private createsCircularLoop(grid: Grid, coordinates: Coordinates, newTileData: TrackInfo[]): boolean {
     return newTileData.some((track) => {
       const [firstExit, secondExit] = track.exits;

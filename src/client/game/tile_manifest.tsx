@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { BuilderHelper, TileManifestEntry } from "../../engine/build/helper";
+import { Validator } from "../../engine/build/validator";
 import { inject } from "../../engine/framework/execution_context";
 import { Grid } from "../../engine/map/grid";
 import { Land } from "../../engine/map/location";
@@ -21,6 +22,10 @@ import {
 
 export function TileManifest() {
   const manifest = useInject(() => inject(BuilderHelper).trackManifest(), []);
+  const remainingTownDiscs = useInject(
+    () => inject(Validator).remainingTownDiscs(),
+    [],
+  );
   const [expanded, setExpanded] = useState<boolean>(false);
 
   return (
@@ -40,6 +45,9 @@ export function TileManifest() {
               ))}
             </div>
           )}
+          <div>
+            <p>Remaining town discs: {remainingTownDiscs}</p>
+          </div>
         </AccordionContent>
       </MenuItem>
     </Accordion>
