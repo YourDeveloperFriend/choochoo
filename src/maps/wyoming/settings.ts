@@ -18,6 +18,7 @@ import { WyomingAllowedActions, WyomingMoveHelper } from "./locomotive";
 import { WyomingMoveAction } from "./move";
 import { WyomingRoundEngine } from "./round";
 import { WyomingStarter } from "./starter";
+import { WyomingTurnOrderPhase } from "./turn_order";
 import { WyomingTurnOrderHelper } from "./turn_order_helper";
 
 export class WyomingMapSettings implements MapSettings {
@@ -54,6 +55,7 @@ export class WyomingMapSettings implements MapSettings {
       WyomingActionNamingProvider,
       WyomingMoveAction,
       WyomingStarter,
+      WyomingTurnOrderPhase,
       WyomingTurnOrderHelper,
     ];
   }

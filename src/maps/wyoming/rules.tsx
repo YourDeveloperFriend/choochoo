@@ -34,6 +34,10 @@ export function WyomingRules() {
           difference. Loco discs cannot be used for anything else.
         </li>
         <li>
+          (Two players only) The winner of each turn order auction immediately
+          gains a free loco disc.
+        </li>
+        <li>
           (Two players only) The locomotive special action is not available.
         </li>
       </ul>
