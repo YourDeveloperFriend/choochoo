@@ -48,7 +48,7 @@ services:
     volumes:
       - /app/node_modules
       - /app/dist
-    command: sh -c "npm run build-server && npm run migrate && npm run dev"
+    command: sh -c "npm run build-server && npm run migrate && npm run dev-seed && npm run dev"
     develop:
       watch:
         - action: sync

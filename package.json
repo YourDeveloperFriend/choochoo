@@ -15,6 +15,7 @@
     "lint": "eslint src/ && knip",
     "format": "prettier src --write",
     "migrate": "node bin/scripts/migrations up",
+    "dev-seed": "node bin/scripts/dev_seed",
     "migrate-testdb": "export $(cat .testenv.sh | xargs) && npm run migrate-testdb-direct",
     "migrate-testdb-direct": "node bin/scripts/migrations up",
     "test": "vitest run",

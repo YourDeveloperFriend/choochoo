@@ -1,0 +1,21 @@
+{
+  "name": "choochoo",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "24"
+    }
+  },
+  "postCreateCommand": ". /usr/local/share/nvm/nvm.sh && npm install --global @openai/codex && sudo apt-get update && sudo apt-get install --yes --no-install-recommends postgresql-client redis-tools",
+  "forwardPorts": [3001, 5433, 6379],
+  "portsAttributes": {
+    "3001": { "label": "Application" },
+    "5433": { "label": "PostgreSQL" },
+    "6379": { "label": "Redis" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-azuretools.vscode-docker"]
+    }
+  }
+}

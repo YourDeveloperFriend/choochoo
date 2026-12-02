@@ -21,6 +21,8 @@ docker-compose up --watch
 ```
 
 Visit http://localhost:3001 to see the application.
+This will seed your local development database with users `user1`, `user2`, ..., `user8`.
+You can login with any of these users using `password` as the password.
 
 #### Rebuilding Containers
 
@@ -55,7 +57,7 @@ export REDIS_URL=redis://localhost:6379
 export SESSION_SECRET=foobar
 ```
 
-Apply database migrations with `npm run migrate`.
+Apply database migrations with `npm run migrate`, then seed the database with `npm run dev-seed`.
 You can then start up a server with `npm run dev`.
 
 ## Ratings Data Attribution
