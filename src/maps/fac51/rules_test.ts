@@ -525,7 +525,8 @@ describe("FAC51", () => {
     const data = { coordinates: positions[2], cityIndex: 0 };
     action.validate(data);
     expect(action.process(data)).toBe(true);
-    expect(state.get(GRID).get(positions[3])!.tile!.owners).toEqual([RED]);
+    const track = state.get(GRID).get(positions[3])!;
+    expect(track.type !== SpaceType.CITY && track.tile?.owners).toEqual([RED]);
     expect(state.get(BUILD_STATE).buildCount).toBe(3);
   });
 
