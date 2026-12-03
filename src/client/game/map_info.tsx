@@ -2,7 +2,7 @@ import { GameKey } from "../../api/game_key";
 import { VariantConfig } from "../../api/variant_config";
 import { ViewRegistry } from "../../maps/view_registry";
 import { Username } from "../components/username";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Grid } from "../../engine/map/grid";
 import { HexGrid } from "../grid/hex_grid";
 import * as React from "react";
@@ -22,6 +22,7 @@ export function MapInfo({
   return (
     <div>
       <MapHeader map={selectedMap} />
+      {selectedMap.spaceAfterMapHeader && <br />}
       <p>Details:</p>
       <ul>
         {selectedMap.bestAt && <li>Best at: {selectedMap.bestAt} players</li>}
@@ -35,11 +36,14 @@ export function MapInfo({
             : `-${selectedMap.maxPlayers}`}{" "}
           players
         </li>
+        {selectedMap.playerCountNote && <li>{selectedMap.playerCountNote}</li>}
         <li>Designer: {selectedMap.designer}</li>
-        <li>
-          Choo Choo Games implementation by:{" "}
-          <Username useLink userId={selectedMap.implementerId} />
-        </li>
+        {selectedMap.implementerId != null && (
+          <li>
+            Choo Choo Games implementation by:{" "}
+            <Username useLink userId={selectedMap.implementerId} />
+          </li>
+        )}
       </ul>
       {selectedMap.publisher && <PublisherCredit {...selectedMap.publisher} />}
       <h3>Rules</h3>
@@ -58,6 +62,7 @@ export function MapGridPreview({
   const [riverPath, setRiverPath] = useLocalStorage<RiverPath | undefined>(
     "riverPath",
   );
+  const [riverEditorExpanded, setRiverEditorExpanded] = useState(false);
 
   const selectedMap = useMemo(() => {
     return ViewRegistry.singleton.get(gameKey);
@@ -78,7 +83,13 @@ export function MapGridPreview({
   return (
     <>
       {showRiverEditor && (
-        <RiverEditor path={riverPath} setRiverPath={setRiverPath} />
+        <details
+          open={riverEditorExpanded}
+          onToggle={(event) => setRiverEditorExpanded(event.currentTarget.open)}
+        >
+          <summary>River editor</summary>
+          <RiverEditor path={riverPath} setRiverPath={setRiverPath} />
+        </details>
       )}
       <HexGrid
         key={gameKey}
@@ -87,7 +98,7 @@ export function MapGridPreview({
         grid={grid}
         fullMapVersion={true}
       >
-        {showRiverEditor && (
+        {showRiverEditor && riverEditorExpanded && (
           <>
             <River path={riverPath} />
             <RiverDots path={riverPath} setRiverPath={setRiverPath} />
