@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button, Header, Modal, ModalContent } from "semantic-ui-react";
 import { useAction } from "../../client/services/action";
+import { useUndoAction } from "../../client/services/game";
 import {
   GOLDSMITH_VARIANT_BONUS_INCOME,
   GOLDSMITH_VARIANT_NO_MINING_EXPERTISE,
@@ -19,6 +20,7 @@ export function SpecialActionSelectorSummary() {
 
 function PickGoldsmithVariantModal() {
   const { emit, canEmit } = useAction(MinasGeraesPickGoldsmithVariantAction);
+  const { undo, canUndo, isPending } = useUndoAction();
   if (!canEmit) {
     return <></>;
   }
@@ -48,6 +50,13 @@ function PickGoldsmithVariantModal() {
             Receive one additional income for each gold delivered this round
           </Button>
         </p>
+        {canUndo && (
+          <p>
+            <Button negative disabled={isPending} onClick={undo}>
+              Cancel
+            </Button>
+          </p>
+        )}
       </ModalContent>
     </Modal>
   );
