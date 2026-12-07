@@ -78,6 +78,10 @@ export class GameDao extends Model<
 
   @Attribute(DataTypes.BOOLEAN)
   @NotNull
+  declare autoKick: boolean;
+
+  @Attribute(DataTypes.BOOLEAN)
+  @NotNull
   declare autoStart: boolean;
 
   @Attribute(DataTypes.INTEGER)
@@ -217,6 +221,7 @@ function toLiteApi(game: GameApi | InferAttributes<GameDao>): GameLiteApi {
     unlisted: game.unlisted,
     degenerate: game.degenerate,
     minKarma: game.minKarma,
+    autoKick: game.autoKick,
   };
 }
 

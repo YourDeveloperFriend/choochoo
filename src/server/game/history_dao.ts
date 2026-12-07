@@ -120,6 +120,7 @@ export class GameHistoryDao extends Model<
       unlisted: game.unlisted,
       degenerate: game.degenerate,
       minKarma: game.minKarma,
+      autoKick: game.autoKick,
       gameHoursStart: game.gameHoursStart,
       gameHoursDuration: game.gameHoursDuration,
       undoPlayerId: undefined,

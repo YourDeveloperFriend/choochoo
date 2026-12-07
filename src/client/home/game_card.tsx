@@ -30,6 +30,7 @@ import {
   useStartGame,
 } from "../services/game";
 import { useMe } from "../services/me";
+import { useNotificationPreferences } from "../services/notifications/preferences";
 import { emitSuccess } from "../utils/notify";
 import * as styles from "./game_card.module.css";
 
@@ -52,8 +53,14 @@ export function GameCard({ game, hideStatus }: GameCardProps) {
           className={`${styles.gameCardHeader} ${gameStatusToStyle(game.status)} ${game.activePlayerId === me?.id ? styles.activePlayer : ""}`}
         >
           {game.name}
-          {game.status === GameStatus.enum.LOBBY && game.minKarma > 0 && (
-            <MinKarma minKarma={game.minKarma} />
+          {((game.status === GameStatus.enum.LOBBY && game.minKarma > 0) ||
+            game.autoKick) && (
+            <div className={styles.cardIcons}>
+              {game.autoKick && <AutoKickIcon />}
+              {game.status === GameStatus.enum.LOBBY && game.minKarma > 0 && (
+                <MinKarma minKarma={game.minKarma} />
+              )}
+            </div>
           )}
           <CardMeta
             className={styles.gameCardMeta}
@@ -117,6 +124,24 @@ export function GameCard({ game, hideStatus }: GameCardProps) {
   );
 }
 
+function AutoKickIcon() {
+  return (
+    <Popup
+      position="top right"
+      trigger={
+        <span
+          className={styles.cardIcon}
+          aria-label="Auto-kick enabled"
+          data-auto-kick
+        >
+          <Icon name="hourglass half" />
+        </span>
+      }
+      content="Players are automatically kicked after their turn and flex time expire."
+    />
+  );
+}
+
 function MinKarma({ minKarma }: { minKarma: number }) {
   const me = useMe();
   const insufficient = me != null && me.karma < minKarma;
@@ -125,7 +150,7 @@ function MinKarma({ minKarma }: { minKarma: number }) {
       position="top right"
       trigger={
         <span
-          className={`${styles.minKarma} ${insufficient ? styles.minKarmaWarning : ""}`}
+          className={`${styles.cardIcon} ${insufficient ? styles.minKarmaWarning : ""}`}
           data-min-karma
         >
           <Icon name={insufficient ? "warning sign" : "balance scale"} />
@@ -223,17 +248,28 @@ function hasUnusualActiveHours(game: GameLiteApi): boolean {
 }
 
 function JoinButton({ game }: GameButtonProps) {
+  const me = useMe();
+  if (me == null) {
+    return <></>;
+  }
+  return <AuthenticatedJoinButton game={game} />;
+}
+
+function AuthenticatedJoinButton({ game }: GameButtonProps) {
   const { canPerform, perform, isPending } = useJoinGame(game);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const notificationPreferences = useNotificationPreferences();
 
   if (!canPerform) {
     return <></>;
   }
 
   const needsConfirmation = hasUnusualActiveHours(game);
+  const needsNotificationConfirmation =
+    game.autoKick && notificationPreferences.turnNotifications.length === 0;
 
   const handleClick = () => {
-    if (needsConfirmation) {
+    if (needsConfirmation || needsNotificationConfirmation) {
       setConfirmOpen(true);
     } else {
       perform();
@@ -252,8 +288,16 @@ function JoinButton({ game }: GameButtonProps) {
       </Button>
       <Confirm
         open={confirmOpen}
-        header="Different Time Zone?"
-        content={`This game's active hours (${activeHoursToString(game.gameHoursStart, game.gameHoursDuration)}) may have been set for a different time zone. Make sure you can take turns during these hours before joining.`}
+        header={
+          needsNotificationConfirmation
+            ? "Notifications aren’t configured"
+            : "Different Time Zone?"
+        }
+        content={
+          needsNotificationConfirmation
+            ? "Auto-kick games can remove you if you miss your turn. We strongly recommend setting up up turn notifications first. Continue anyway?"
+            : `This game's active hours (${activeHoursToString(game.gameHoursStart, game.gameHoursDuration)}) may have been set for a different time zone. Make sure you can take turns during these hours before joining.`
+        }
         onCancel={() => setConfirmOpen(false)}
         onConfirm={() => {
           setConfirmOpen(false);
