@@ -95,6 +95,17 @@ export function InfoPage() {
         the hours they&apos;re asleep or unavailable each day.
       </p>
       <p>
+        Tables con also be configurated with <b>auto-kick</b> enabled. If a
+        player runs out of turn time as well as their flex time (so they would
+        be eligble to be kicked by another player), this setting causes the
+        player to get kicked automatically. This option forces timely play
+        without any other player needing to make the call on whether or not to
+        kick someone who has run out of time. However, it leaves no room for
+        exceptions or extraordinary circumstances that may have led to a player
+        needing some extra time, so we suggest limitting this option to games
+        that allow for a generous amount of flex time.
+      </p>
+      <p>
         Pay attention to the turn duration and active hours of tables when you
         join them to make sure you are able to play in the expected time frame.
         Running out of flex time can result in you getting kicked from the
