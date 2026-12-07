@@ -1,9 +1,9 @@
-import * as React from "react";
-import { FormEvent, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Button,
   Container,
+  Confirm,
   Form,
   FormCheckbox,
   FormInput,
@@ -29,6 +29,7 @@ import { log } from "../../utils/functions";
 import { environment, Stage } from "../services/environment";
 import { useCreateGame } from "../services/game";
 import { useIsAdmin, useMe } from "../services/me";
+import { useNotificationPreferences } from "../services/notifications/preferences";
 import {
   useNumberInputState,
   useSemanticSelectState,
@@ -75,6 +76,9 @@ export function CreateGamePage() {
   }, [gameKey]);
 
   const [minKarmaS, setMinKarma] = useNumberInputState(0);
+  const [autoKick, setAutoKick] = useState(false);
+  const [confirmCreateOpen, setConfirmCreateOpen] = useState(false);
+  const notificationPreferences = useNotificationPreferences();
   const [artificialStart, setArtificialStart] = useSemanticUiCheckboxState();
   const [unlisted, setUnlisted] = useSemanticUiCheckboxState();
   const [autoStart, setAutoStart] = useSemanticUiCheckboxState(true);
@@ -143,8 +147,16 @@ export function CreateGamePage() {
       24 || 24;
 
   const onSubmit = useCallback(
-    (e: FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>) => {
-      e.preventDefault();
+    (e?: { preventDefault: () => void }, confirmed = false) => {
+      e?.preventDefault();
+      if (
+        autoKick &&
+        notificationPreferences.turnNotifications.length === 0 &&
+        !confirmed
+      ) {
+        setConfirmCreateOpen(true);
+        return;
+      }
       createGame({
         name,
         gameKey,
@@ -157,6 +169,7 @@ export function CreateGamePage() {
         unlisted,
         autoStart,
         minKarma: minKarmaS,
+        autoKick,
         variant: variant as VariantConfig,
       });
     },
@@ -171,6 +184,8 @@ export function CreateGamePage() {
       minPlayers,
       maxPlayers,
       minKarmaS,
+      autoKick,
+      notificationPreferences,
       turnDuration,
       gameHoursStartLocal,
       gameHoursEndLocal,
@@ -191,6 +206,7 @@ export function CreateGamePage() {
       unlisted,
       autoStart,
       minKarma: minKarmaS,
+      autoKick,
       variant: variant as VariantConfig,
     });
   }, [
@@ -203,6 +219,7 @@ export function CreateGamePage() {
     unlisted,
     autoStart,
     minKarmaS,
+    autoKick,
     turnDuration,
     gameHoursStartLocal,
     gameHoursEndLocal,
@@ -344,7 +361,14 @@ export function CreateGamePage() {
             max={me != null ? Math.max(0, me.karma - 5) : 0}
             value={minKarmaS}
             error={validationError?.minKarma}
-            onChange={setMinKarma}
+            onChange={(e) => {
+              const oldValue = typeof minKarmaS === "number" ? minKarmaS : 0;
+              const newValue = e.target.valueAsNumber;
+              if (oldValue === 0 && newValue > 0) {
+                setAutoKick(true);
+              }
+              setMinKarma(e);
+            }}
             onBlur={validateGameInternal}
           />
 
@@ -356,6 +380,14 @@ export function CreateGamePage() {
             disabled={isPending}
             onChange={setAutoStart}
             error={validationError?.autoStart}
+          />
+
+          <FormCheckbox
+            toggle
+            label="Automatically kick players who run out of turn and flex time"
+            checked={autoKick}
+            disabled={isPending}
+            onChange={(_, data) => setAutoKick(!!data.checked)}
           />
 
           <FormCheckbox
@@ -381,10 +413,20 @@ export function CreateGamePage() {
             data-create-button
             loading={isPending}
             disabled={isPending}
-            onClick={onSubmit}
+            onClick={(e) => onSubmit(e)}
           >
             Create
           </Button>
+          <Confirm
+            open={confirmCreateOpen}
+            header="Notifications aren’t configured"
+            content="Auto-kick games can remove you if you miss your turn. It is strongly suggested that you set up turn notifications first. Continue creating this game?"
+            onCancel={() => setConfirmCreateOpen(false)}
+            onConfirm={() => {
+              setConfirmCreateOpen(false);
+              onSubmit(undefined, true);
+            }}
+          />
         </Form>
       </Segment>
 

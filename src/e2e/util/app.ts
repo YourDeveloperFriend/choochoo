@@ -190,6 +190,7 @@ export async function createStartedGame(
     gameHoursStart: 0,
     gameHoursDuration: 24,
     minKarma: 0,
+    autoKick: false,
     artificialStart: false,
     unlisted: true,
     autoStart: false,

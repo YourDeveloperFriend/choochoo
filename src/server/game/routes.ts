@@ -13,10 +13,6 @@ import { Op, WhereOptions } from "@sequelize/core";
 import { UserRole } from "../../api/user";
 import { EngineDelegator } from "../../engine/framework/engine";
 import { peek, remove } from "../../utils/functions";
-import {
-  activeTimeElapsedForGame,
-  storedFlexTime,
-} from "../../utils/active_time";
 import { pageCursorToString, parsePageCursor } from "../../utils/page_cursor";
 import { LogDao } from "../messages/log_dao";
 import { sequelize } from "../sequelize";
@@ -27,6 +23,7 @@ import { stage, Stage } from "../util/environment";
 import { GameHistoryDao } from "./history_dao";
 import {
   abandonGame,
+  canKickPlayer,
   inTheLead,
   performAction,
   remainingPlayers,
@@ -132,6 +129,7 @@ const router = initServer().router(gameContract, {
         "autoStart",
         "degenerate",
         "minKarma",
+        "autoKick",
       ],
       where,
       limit: pageSize! + 1,
@@ -218,6 +216,7 @@ const router = initServer().router(gameContract, {
       autoStart: body.autoStart,
       degenerate: false,
       minKarma: body.minKarma,
+      autoKick: body.autoKick,
     });
     return { status: 201, body: { game: game.toApi() } };
   },
@@ -590,25 +589,13 @@ const router = initServer().router(gameContract, {
     assert(game.status === GameStatus.enum.ACTIVE, {
       invalidInput: "Can only kick an active game",
     });
-    assert(game.activePlayerId != null);
-    assert(game.turnStartTime != null && canKickPlayer(game), {
+    assert(canKickPlayer(game), {
       invalidInput: "cannot kick until kick duration has passed",
     });
+    assert(game.activePlayerId != null);
     await abandonGame(game, game.activePlayerId, /* kicked= */ true);
     return { status: 200, body: { game: game.toApi() } };
   },
 });
 
 createExpressEndpoints(gameContract, router, gameApp);
-
-function canKickPlayer(game: GameDao): boolean {
-  if (game.activePlayerId == null) {
-    return false;
-  }
-  const elapsed = activeTimeElapsedForGame(game);
-  if (elapsed < game.turnDuration) {
-    return false;
-  }
-  const overTime = elapsed - game.turnDuration;
-  return overTime >= storedFlexTime(game, game.activePlayerId);
-}

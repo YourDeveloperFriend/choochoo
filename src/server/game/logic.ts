@@ -392,7 +392,47 @@ export function remainingPlayers(game: GameDao): number[] {
   return EngineDelegator.singleton.remainingPlayers(game.toLimitedGame());
 }
 
+export function canKickPlayer(game: GameDao): boolean {
+  if (game.activePlayerId == null || game.turnStartTime == null) {
+    return false;
+  }
+  const elapsed = activeTimeElapsedForGame(game);
+  return (
+    elapsed >= game.turnDuration + storedFlexTime(game, game.activePlayerId)
+  );
+}
+
 Lifecycle.singleton.onStart(() => {
+  const autoKickExpiredPlayers = async () => {
+    const games = await GameDao.findAll({
+      where: { status: GameStatus.enum.ACTIVE, autoKick: true },
+    });
+    for (const candidate of games) {
+      const game = await GameDao.findByPk(candidate.id);
+      if (
+        game == null ||
+        game.status !== GameStatus.enum.ACTIVE ||
+        !game.autoKick
+      ) {
+        continue;
+      }
+      if (!canKickPlayer(game) || game.activePlayerId == null) {
+        continue;
+      }
+      const playerId = game.activePlayerId;
+      try {
+        await abandonGame(game, playerId, true);
+      } catch (e) {
+        logError("Failed to auto-kick expired player", e, game.id, playerId);
+      }
+    }
+  };
+  const runAutoKickCheck = () => {
+    autoKickExpiredPlayers().catch((e) => logError("Failed auto-kick scan", e));
+  };
+  runAutoKickCheck();
+  setInterval(runAutoKickCheck, 60_000);
+
   GameDao.hooks.addListener(
     "afterSave",
     (game: GameDao, options: InstanceUpdateOptions) => {

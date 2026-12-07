@@ -73,16 +73,22 @@
   margin: 0;
 }
 
-.minKarma {
-  position: absolute;
-  top: 0.75em;
-  right: 1em;
+.cardIcon {
   font-size: 0.85em;
   font-weight: normal;
   cursor: help;
 }
 
-.minKarma > :global(.icon) {
+.cardIcons {
+  position: absolute;
+  top: 0.75em;
+  right: 1em;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+
+.cardIcon[data-min-karma] > :global(.icon) {
   margin-right: 0.25em;
 }
 

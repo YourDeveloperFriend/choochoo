@@ -58,6 +58,7 @@ export const CreateGameApi = z
   .object({
     gameKey: GameKeyZod,
     minKarma: z.coerce.number().int().min(0).default(0),
+    autoKick: z.boolean().default(false),
     name: z
       .string()
       .trim()
@@ -212,6 +213,7 @@ export const GameLiteApi = z.object({
   unlisted: z.boolean(),
   degenerate: z.boolean(),
   minKarma: z.number(),
+  autoKick: z.boolean(),
 });
 export type GameLiteApi = z.infer<typeof GameLiteApi>;
 
