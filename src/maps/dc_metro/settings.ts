@@ -6,6 +6,7 @@ import {
 } from "../../engine/game/map_settings";
 import { Module } from "../../engine/module/module";
 import { TurnLengthModule } from "../../modules/turn_length";
+import { DcMetroActionNamingProvider } from "./actions";
 import { map } from "./grid";
 import { DCMoveAction, DCMoveValidator } from "./move";
 import { DcMoveInterceptor } from "./move_interceptor";
@@ -33,6 +34,7 @@ export class DCMetroMapSettings implements MapSettings {
 
   getOverrides() {
     return [
+      DcMetroActionNamingProvider,
       DCSelectActionPhase,
       DCSelectAction,
       DCMoveValidator,
