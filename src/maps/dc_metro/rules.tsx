@@ -4,9 +4,10 @@ export function DCMetroRules() {
       <p>Same as base game with the following changes:</p>
       <ul>
         <li>
-          <b>Production Action:</b> lets you place two white cubes in any town
-          or city (the same or different ones). White cubes cannot be delivered,
-          but aid in keeping with the next rule.
+          <b>Production Action:</b> in addition to the normal production special
+          action, immediately place two white cubes in any town or city (the
+          same or different ones). White cubes cannot be delivered, but aid in
+          keeping with the next rule.
         </li>
         <li>
           <b>Moving goods:</b> you will need to drop off a cube at every stop
