@@ -11,18 +11,24 @@ import { map } from "./grid";
 import { DCMoveAction, DCMoveValidator } from "./move";
 import { DcMoveInterceptor } from "./move_interceptor";
 import { DCSelectAction, DCSelectActionPhase } from "./production";
+import {
+  DCMetroBidAction,
+  DCMetroPassAction,
+  DCMetroTurnOrderPhase,
+  DCMetroTurnOrderHelper,
+} from "./turn_order";
 
 export class DCMetroMapSettings implements MapSettings {
   readonly key = "dc-metro";
   readonly name = "D.C. Metro";
   readonly designer = "Dylan D. Phillips";
   readonly implementerId = KAOSKODY;
-  readonly minPlayers = 3;
+  readonly minPlayers = 2;
   readonly maxPlayers = 3;
   readonly playerCountRatings = {
     1: PlayerCountRating.NOT_SUPPORTED,
-    2: PlayerCountRating.NOT_SUPPORTED,
-    3: PlayerCountRating.RECOMMENDED,
+    2: PlayerCountRating.NO_DATA,
+    3: PlayerCountRating.NO_DATA,
     4: PlayerCountRating.NOT_SUPPORTED,
     5: PlayerCountRating.NOT_SUPPORTED,
     6: PlayerCountRating.NOT_SUPPORTED,
@@ -35,6 +41,10 @@ export class DCMetroMapSettings implements MapSettings {
   getOverrides() {
     return [
       DcMetroActionNamingProvider,
+      DCMetroTurnOrderPhase,
+      DCMetroBidAction,
+      DCMetroPassAction,
+      DCMetroTurnOrderHelper,
       DCSelectActionPhase,
       DCSelectAction,
       DCMoveValidator,
