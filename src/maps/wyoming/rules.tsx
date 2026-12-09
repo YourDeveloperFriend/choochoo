@@ -7,9 +7,9 @@ export function WyomingRules() {
           The game lasts 8 rounds with 2 players, or 6 rounds with 3 players.
         </li>
         <li>
-          Build Track: plains cost $2, mountains cost $4, and high mountains
-          cost $6. When a player initially builds in a town hex they immediately
-          gain a loco token from the supply.
+          Build Track: plains cost $2, mountains cost $4. When a player
+          initially builds in a town hex they immediately gain a loco token from
+          the supply.
         </li>
         <li>
           Goods Growth: roll 4 dice on each side with 2 players, or 6 dice on

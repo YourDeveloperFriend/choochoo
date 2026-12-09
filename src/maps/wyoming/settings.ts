@@ -11,7 +11,6 @@ import { Action } from "../../engine/state/action";
 import { AvailableActionsModule } from "../../modules/available_actions";
 import { WyomingActionNamingProvider } from "./actions";
 import { WyomingBuildAction } from "./build";
-import { WyomingBuildCostCalculator } from "./cost";
 import { WyomingGoodsGrowthPhase } from "./goods_growth";
 import { map } from "./grid";
 import { WyomingAllowedActions, WyomingMoveHelper } from "./locomotive";
@@ -47,7 +46,6 @@ export class WyomingMapSettings implements MapSettings {
   getOverrides() {
     return [
       WyomingRoundEngine,
-      WyomingBuildCostCalculator,
       WyomingGoodsGrowthPhase,
       WyomingAllowedActions,
       WyomingBuildAction,
