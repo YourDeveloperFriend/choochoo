@@ -12,10 +12,10 @@ export type BidData = z.infer<typeof BidData>;
 
 export class BidAction implements ActionProcessor<BidData> {
   static readonly action = "bid";
-  private readonly turnOrderState = injectState(TURN_ORDER_STATE);
-  private readonly currentPlayer = injectCurrentPlayer();
-  private readonly helper = inject(TurnOrderHelper);
-  private readonly log = inject(Log);
+  protected readonly turnOrderState = injectState(TURN_ORDER_STATE);
+  protected readonly currentPlayer = injectCurrentPlayer();
+  protected readonly helper = inject(TurnOrderHelper);
+  protected readonly log = inject(Log);
 
   readonly assertInput = BidData.parse;
   validate({ bid }: BidData): void {

@@ -26,6 +26,24 @@ export function DCMetroRules() {
         <li>
           <b>Game Length:</b> 8 turns.
         </li>
+        <li>
+          <p>
+            <b>Two Player Rules:</b> For a two player game, on every turn but
+            the first, turn order is swapped between the two players at the
+            beginning of the turn order phase. Then, the first player has the
+            option of paying $5 to be first player. If the first player cannot
+            or chooses not to pay $5, the second player has the option of paying
+            $5 to become first player. If the second player cannot or chooses
+            not to, then the first player stays first player for free.
+          </p>
+          <p>
+            The Turn Order Pass special action causes the player who has it to
+            be treated as the first player during the next turn order phase,
+            rather than the order of the players swapping. This player still
+            needs to pay $5 to stay first player, or else the option passes to
+            the other player as usual.
+          </p>
+        </li>
       </ul>
     </div>
   );

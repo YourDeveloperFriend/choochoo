@@ -310,7 +310,7 @@ function dollarFormat(num: number | string): string {
   return `$${num}`;
 }
 
-function Bid() {
+export function Bid() {
   const {
     emit: emitBid,
     canEmit,
