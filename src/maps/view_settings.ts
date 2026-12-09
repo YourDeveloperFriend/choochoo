@@ -77,6 +77,8 @@ export interface GoodsTableVisual {
 }
 
 export interface MapViewSettings extends MapSettings {
+  playerCountNote?: ReactNode;
+  spaceAfterMapHeader?: boolean;
   getGoodsTableVisual?(good: Good): GoodsTableVisual | undefined;
   getLandFill?(space: Land): string | undefined;
   renderCity?: ComponentType<CityVisualProps>;
