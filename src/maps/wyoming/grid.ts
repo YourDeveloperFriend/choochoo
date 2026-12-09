@@ -1,14 +1,5 @@
 import { SpaceData } from "../../engine/state/space";
-import {
-  black,
-  city,
-  DARK_MOUNTAIN,
-  grid,
-  MOUNTAIN,
-  PLAIN,
-  town,
-  WATER,
-} from "../factory";
+import { black, city, grid, MOUNTAIN, PLAIN, town, WATER } from "../factory";
 import { BLUE, PURPLE, RED, YELLOW } from "../../engine/state/good";
 
 export const map = grid<SpaceData>([
@@ -18,7 +9,7 @@ export const map = grid<SpaceData>([
     city("Rock Springs", PURPLE, black(2), 2),
     MOUNTAIN,
     MOUNTAIN,
-    DARK_MOUNTAIN,
+    MOUNTAIN,
     town("Laramie"),
     MOUNTAIN,
     city("Cheyenne", RED, black(6), 2),
@@ -46,7 +37,7 @@ export const map = grid<SpaceData>([
   ],
   [
     MOUNTAIN,
-    DARK_MOUNTAIN,
+    MOUNTAIN,
     PLAIN,
     PLAIN,
     MOUNTAIN,
@@ -56,7 +47,7 @@ export const map = grid<SpaceData>([
   ],
   [
     city("Jackson", RED, black(1), 2),
-    DARK_MOUNTAIN,
+    MOUNTAIN,
     MOUNTAIN,
     city("Thermopolis", BLUE, black(3), 2),
     MOUNTAIN,
@@ -67,7 +58,7 @@ export const map = grid<SpaceData>([
   ],
   [
     MOUNTAIN,
-    DARK_MOUNTAIN,
+    MOUNTAIN,
     PLAIN,
     MOUNTAIN,
     MOUNTAIN,
@@ -77,9 +68,9 @@ export const map = grid<SpaceData>([
   ],
   [
     WATER,
-    DARK_MOUNTAIN,
+    MOUNTAIN,
     town("Cody"),
-    DARK_MOUNTAIN,
+    MOUNTAIN,
     town("Sheridan"),
     PLAIN,
     PLAIN,
