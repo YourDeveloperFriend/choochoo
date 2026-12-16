@@ -1,4 +1,4 @@
-import { GameStarter } from "../../engine/game/starter";
+import { draw, GameStarter } from "../../engine/game/starter";
 import { assert } from "../../utils/validate";
 import { SpaceType } from "../../engine/state/location_type";
 import { Good } from "../../engine/state/good";
@@ -48,5 +48,14 @@ export class DenmarkStarter extends GameStarter {
       shares: 0,
       income: -4,
     };
+  }
+
+  protected getGoodsGrowthGoodsFor(
+    bag: Good[],
+    _cityColor: Good | Good[],
+    _urbanized: boolean,
+    _playerCount: number,
+  ): Array<undefined | Good> {
+    return draw(2, bag);
   }
 }

@@ -157,7 +157,7 @@ async function claimAffordableConnection(
  * way -- a rules change, or a different colour assignment. The failure names the
  * step, and the search that produced it can be run again.
  */
-const INSTANT_PRODUCTION_SEED = "denmark-ip-0";
+const INSTANT_PRODUCTION_SEED = "denmark-ip-2";
 const FERRY_ID = "5";
 const OPENING: Array<{ actionName: string; actionData: unknown }> = [
   { actionName: "takeShares", actionData: { numShares: 0 } },
@@ -180,7 +180,7 @@ const OPENING: Array<{ actionName: string; actionData: unknown }> = [
     actionData: {
       startingCity: { q: 9, r: 5 },
       good: 4,
-      path: [{ owner: 4, endingStop: { q: 1, r: 14 } }],
+      path: [{ owner: 3, endingStop: { q: 1, r: 14 } }],
     },
   },
 ];
