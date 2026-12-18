@@ -12,7 +12,11 @@ export function getNeighbor(
   if (neighbor != null) {
     return neighbor;
   }
-  const moonBase = grid.cities().find((city) => city.name() === "Moon Base")!;
+  const moonBase = grid.cities().find((city) => city.name() === "Moon Base");
+  if (moonBase == null) {
+    // Partial grids (e.g. single-city previews in the UI) have no Moon Base.
+    return undefined;
+  }
   const newCoordinates = Coordinates.from({
     q: moonBase.coordinates.q - (coordinates.q - moonBase.coordinates.q),
     r: moonBase.coordinates.r - (coordinates.r - moonBase.coordinates.r),
