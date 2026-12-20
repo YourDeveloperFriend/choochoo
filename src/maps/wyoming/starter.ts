@@ -20,10 +20,21 @@ export class WyomingStarter extends GameStarter {
     location: SpaceData,
     playerCount: number,
   ): SpaceData {
-    if (location.type !== SpaceType.CITY && location.townName != null) {
-      return { ...location, goods: draw(1, bag) };
+    // At 3p, add a cube to every town
+    if (playerCount === 3) {
+      if (location.type !== SpaceType.CITY && location.townName != null) {
+        return { ...location, goods: draw(1, bag) };
+      }
     }
     return super.drawCubesFor(bag, location, playerCount);
+  }
+
+  protected numCubesForAvailableCity(): number {
+    const playerCount = this.players().length;
+    if (playerCount === 2) {
+      return 1;
+    }
+    return 0;
   }
 
   protected getGoodsGrowthGoodsFor(
