@@ -4,14 +4,12 @@ import { peek } from "../../utils/functions";
 import { inject } from "../framework/execution_context";
 import { injectGrid } from "../game/state";
 import { PlayerData } from "../state/player";
-import { MoveHelper } from "./helper";
 import { MoveData } from "./move";
 import { MoveValidator, RouteInfo } from "./validator";
 
 export class MoveSearcher {
   private readonly grid = injectGrid();
   private readonly validator = inject(MoveValidator);
-  private readonly helper = inject(MoveHelper);
 
   findAllRoutes(player: PlayerData): MoveData[] {
     const allRoutes: MoveData[] = [];
@@ -48,10 +46,9 @@ export class MoveSearcher {
       return [];
     }
 
+    // Keep searching past a valid destination; validatePartial rejects any
+    // path that passes through a city the good can't move through.
     const completedRoutes = endErrorMessage == null ? [partialPath] : [];
-    if (completedRoutes.length > 0 && !this.helper.canSkipDelivery()) {
-      return completedRoutes;
-    }
 
     const fromCoordinates =
       partialPath.path.length > 0

@@ -15,10 +15,6 @@ import { isDelivery, MANIFEST, MANIFEST_PENALTIES } from "./state";
 export class Fac51MoveHelper extends MoveHelper {
   private readonly grid = injectGrid();
 
-  canSkipDelivery(): boolean {
-    return true;
-  }
-
   canDeliverTo(city: City, good: Good): boolean {
     return !isDelivery(city) && !city.getGoods().includes(good);
   }

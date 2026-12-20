@@ -7,7 +7,7 @@ import { Grid } from "../../engine/map/grid";
 import { HexGrid } from "../grid/hex_grid";
 import * as React from "react";
 import { useLocalStorage } from "../services/local_storage";
-import { MapHeader, PublisherCredit } from "./credits";
+import styles from "./credits.module.css";
 import { River, RiverDots, RiverEditor, RiverPath } from "./river_editor";
 
 export function MapInfo({
@@ -20,9 +20,9 @@ export function MapInfo({
   const selectedMap = ViewRegistry.singleton.get(gameKey);
   const Rules = selectedMap.getMapRules;
   return (
-    <div>
-      <MapHeader map={selectedMap} />
-      {selectedMap.spaceAfterMapHeader && <br />}
+    <div className={styles.mapInfo}>
+      {selectedMap.getPublisherLogo?.()}
+      <h2>{selectedMap.name}</h2>
       <p>Details:</p>
       <ul>
         {selectedMap.bestAt && <li>Best at: {selectedMap.bestAt} players</li>}
@@ -36,7 +36,6 @@ export function MapInfo({
             : `-${selectedMap.maxPlayers}`}{" "}
           players
         </li>
-        {selectedMap.playerCountNote && <li>{selectedMap.playerCountNote}</li>}
         <li>Designer: {selectedMap.designer}</li>
         {selectedMap.implementerId != null && (
           <li>
@@ -44,8 +43,10 @@ export function MapInfo({
             <Username useLink userId={selectedMap.implementerId} />
           </li>
         )}
+        {selectedMap.infoNotes?.map((note, index) => (
+          <li key={index}>{note}</li>
+        ))}
       </ul>
-      {selectedMap.publisher && <PublisherCredit {...selectedMap.publisher} />}
       <h3>Rules</h3>
       <Rules variant={variant} />
     </div>

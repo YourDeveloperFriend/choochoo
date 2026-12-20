@@ -22,6 +22,12 @@ import {
   StalinistTown,
   StalinistCityGoods,
 } from "./visuals";
+import {
+  NeonCometGamesLogo,
+  NeonCometGamesNote,
+} from "../../client/game/credits";
+
+const PURCHASE_URL = "https://neoncometgames.com/product/stalinist-russia/";
 
 export class StalinistRussiaViewSettings
   extends StalinistRussiaMapSettings
@@ -32,12 +38,14 @@ export class StalinistRussiaViewSettings
   renderCity = StalinistCity;
   renderTown = StalinistTown;
   renderCityGoods = StalinistCityGoods;
-  publisher = {
-    name: "Neon Comet Games",
-    role: "Developed and published by",
-    logoSrc: "/static/ncg_logo.svg",
-    purchaseUrl: "https://neoncometgames.com/product/stalinist-russia/",
-  };
+  getPublisherLogo() {
+    return <NeonCometGamesLogo purchaseUrl={PURCHASE_URL} />;
+  }
+  infoNotes = [
+    <NeonCometGamesNote key="publisher" purchaseUrl={PURCHASE_URL}>
+      Developed and published by Neon Comet Games.
+    </NeonCometGamesNote>,
+  ];
   getTexturesLayer = StalinistRussiaRivers;
 
   additionalSliders = [LocoTrack, DisfavorTrack];

@@ -13,14 +13,14 @@ vi.mock("../../client/components/username", () => ({
   Username: () => <span>Implementation user</span>,
 }));
 
-it("shows FAC51's series link after its player count without implementation or development labels", () => {
+it("shows FAC51's series link in its details without implementation or development labels", () => {
   const html = renderToStaticMarkup(<MapInfo gameKey="fac51" variant={{}} />);
   expect(html).not.toContain("Choo Choo Games implementation by:");
   expect(html).toContain('href="https://www.ageofsteamuk.com"');
   expect(html.indexOf("Map 3 of the AoSUK")).toBeGreaterThan(
     html.indexOf("Supports:"),
   );
-  expect(html.indexOf("Map 3 of the AoSUK")).toBeLessThan(
+  expect(html.indexOf("Map 3 of the AoSUK")).toBeGreaterThan(
     html.indexOf("Designer:"),
   );
   const settings = new Fac51ViewSettings();

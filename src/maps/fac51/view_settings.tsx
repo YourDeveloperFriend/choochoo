@@ -51,13 +51,12 @@ export class Fac51ViewSettings
   implements MapViewSettings
 {
   getMapRules = Fac51Rules;
-  spaceAfterMapHeader = true;
-  playerCountNote = (
+  infoNotes = [
     <>
       Map 3 of the AoSUK - for more info visit{" "}
       <a href="https://www.ageofsteamuk.com">www.ageofsteamuk.com</a>
-    </>
-  );
+    </>,
+  ];
   renderCity = Fac51City;
   renderTown = Fac51Town;
   renderCityGoods = Fac51CityGoods;

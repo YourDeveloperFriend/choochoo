@@ -26,7 +26,6 @@ import { GoodsGrowthPhase } from "../../engine/goods_growth/phase";
 import { MoveAction, MoveData } from "../../engine/move/move";
 import { MoveInterceptor } from "../../engine/move/interceptor";
 import { MoveSearcher } from "../../engine/move/searcher";
-import { MoveHelper } from "../../engine/move/helper";
 import { MoveValidator } from "../../engine/move/validator";
 import { AllowedActions } from "../../engine/select_action/allowed_actions";
 import { Action } from "../../engine/state/action";
@@ -379,7 +378,6 @@ describe("FAC51", () => {
       const ordinaryState = ordinary.get(StateStore);
       ordinaryState.init(GRID, cells);
       ordinaryState.init(INTER_CITY_CONNECTIONS, []);
-      expect(ordinary.get(MoveHelper).canSkipDelivery()).toBe(false);
       expect(
         ordinary
           .get(MoveSearcher)
