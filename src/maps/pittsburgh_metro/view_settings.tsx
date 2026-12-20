@@ -19,17 +19,25 @@ import {
   PittsburghMetroTextures,
 } from "./textures";
 import { PittsburghMetroMapSettings } from "./settings";
+import {
+  NeonCometGamesLogo,
+  NeonCometGamesNote,
+} from "../../client/game/credits";
+
+const PURCHASE_URL = "https://neoncometgames.com/product/spring-2026-aos-set/";
 
 export class PittsburghMetroViewSettings
   extends PittsburghMetroMapSettings
   implements MapViewSettings
 {
-  publisher = {
-    name: "Neon Comet Games",
-    role: "Developed and published by",
-    logoSrc: "/static/ncg_logo.svg",
-    purchaseUrl: "https://neoncometgames.com/product/spring-2026-aos-set/",
-  };
+  getPublisherLogo() {
+    return <NeonCometGamesLogo purchaseUrl={PURCHASE_URL} />;
+  }
+  infoNotes = [
+    <NeonCometGamesNote key="publisher" purchaseUrl={PURCHASE_URL}>
+      Developed and published by Neon Comet Games.
+    </NeonCometGamesNote>,
+  ];
   getMapRules = PittsburghMetroRules;
   getTexturesLayer = PittsburghMetroTextures;
   getOverlayLayer = PittsburghMetroOverlayLayer;

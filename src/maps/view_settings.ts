@@ -40,15 +40,6 @@ export interface MoveRouteOverlayProps extends TexturesProps {
   player: PlayerData;
 }
 
-export interface MapPublisher {
-  name: string;
-  /** Wording before the name, e.g. "Developed and published by". */
-  role: string;
-  /** Single-color SVG; drawn in the current text color. */
-  logoSrc: string;
-  purchaseUrl?: string;
-}
-
 export interface CityVisualProps {
   grid: Grid;
   /** Custom city renderers draw their own outline when highlighted. */
@@ -77,8 +68,10 @@ export interface GoodsTableVisual {
 }
 
 export interface MapViewSettings extends MapSettings {
-  playerCountNote?: ReactNode;
-  spaceAfterMapHeader?: boolean;
+  /** Extra bullets appended to the map info details list. */
+  infoNotes?: ReactNode[];
+  /** Logo shown beside the map name in the map info header. */
+  getPublisherLogo?(): ReactNode;
   getGoodsTableVisual?(good: Good): GoodsTableVisual | undefined;
   getLandFill?(space: Land): string | undefined;
   renderCity?: ComponentType<CityVisualProps>;
@@ -91,7 +84,6 @@ export interface MapViewSettings extends MapSettings {
   additionalSliders?: Array<() => ReactElement>;
   getVariantString?(variant: VariantConfig): string[] | undefined;
   getMapRules(props: RulesProps): ReactElement;
-  publisher?: MapPublisher;
   /** Marker scale for compact boards with several parallel printed links. */
   interCityConnectionScale?: number;
   /** Translucent markers for maps with goods close to printed links. */

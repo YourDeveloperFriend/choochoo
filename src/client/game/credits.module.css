@@ -1,8 +1,11 @@
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+/* Contains the floated logo so the text of the map info wraps around it. */
+.mapInfo {
+  display: flow-root;
+}
+
+.logoContainer {
+  float: right;
+  margin: 0 0 0.5rem 1rem;
 }
 
 .logo {

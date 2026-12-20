@@ -21,6 +21,12 @@ import { honeybeeInterurbanPosition } from "./interurban_layout";
 import { beeFee } from "./move";
 import { Phase } from "../../engine/state/phase";
 import * as styles from "./grid.module.css";
+import {
+  NeonCometGamesLogo,
+  NeonCometGamesNote,
+} from "../../client/game/credits";
+
+const PURCHASE_URL = "https://neoncometgames.com/product/2023-map-set/";
 
 export class HoneybeeHiveMindViewSettings
   extends HoneybeeHiveMindMapSettings
@@ -31,12 +37,14 @@ export class HoneybeeHiveMindViewSettings
   renderCityGoods = HoneybeeCityGoods;
   getGoodsTableVisual = honeybeeGoodsTableVisual;
   renderLogText = HoneybeeLogText;
-  publisher = {
-    name: "Neon Comet Games",
-    role: "Published by",
-    logoSrc: "/static/ncg_logo.svg",
-    purchaseUrl: "https://neoncometgames.com/product/2023-map-set/",
-  };
+  getPublisherLogo() {
+    return <NeonCometGamesLogo purchaseUrl={PURCHASE_URL} />;
+  }
+  infoNotes = [
+    <NeonCometGamesNote key="publisher" purchaseUrl={PURCHASE_URL}>
+      Published by Neon Comet Games.
+    </NeonCometGamesNote>,
+  ];
   getLandStyles() {
     return styles;
   }

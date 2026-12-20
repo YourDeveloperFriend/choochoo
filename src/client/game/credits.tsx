@@ -1,4 +1,3 @@
-import { MapPublisher, MapViewSettings } from "../../maps/view_settings";
 import { ReactNode } from "react";
 import styles from "./credits.module.css";
 
@@ -22,47 +21,47 @@ function PublisherLink({
   );
 }
 
-function PublisherLogo({ publisher }: { publisher: MapPublisher }) {
+/** Neon Comet Games logo, linking to the map's purchase page when given. */
+export function NeonCometGamesLogo({ purchaseUrl }: { purchaseUrl?: string }) {
   // Rendered as a CSS mask so the single-color SVG takes the theme text color.
-  const maskImage = `url(${publisher.logoSrc})`;
-  const logos = (
+  const maskImage = "url(/static/ncg_logo.svg)";
+  const logo = (
     <span
       role="img"
-      aria-label={publisher.name}
+      aria-label="Neon Comet Games"
       className={styles.logo}
       style={{ maskImage, WebkitMaskImage: maskImage }}
     />
   );
-  return publisher.purchaseUrl ? (
-    <PublisherLink href={publisher.purchaseUrl}>{logos}</PublisherLink>
-  ) : (
-    logos
-  );
-}
-
-export function MapHeader({ map }: { map: MapViewSettings }) {
-  const publisher = map.publisher;
   return (
-    <div className={styles.header}>
-      <h2>{map.name}</h2>
-      {publisher && <PublisherLogo publisher={publisher} />}
-    </div>
-  );
-}
-
-export function PublisherCredit({ name, role, purchaseUrl }: MapPublisher) {
-  return (
-    <p>
-      {role} {name}.
-      {purchaseUrl && (
-        <>
-          {" "}
-          <PublisherLink href={purchaseUrl}>
-            Available for purchase at {new URL(purchaseUrl).hostname}
-          </PublisherLink>
-          .
-        </>
+    <span className={styles.logoContainer}>
+      {purchaseUrl ? (
+        <PublisherLink href={purchaseUrl}>{logo}</PublisherLink>
+      ) : (
+        logo
       )}
-    </p>
+    </span>
+  );
+}
+
+/**
+ * Map info bullet crediting Neon Comet Games. Children are the credit sentence;
+ * a link to the map's purchase page follows it.
+ */
+export function NeonCometGamesNote({
+  children,
+  purchaseUrl,
+}: {
+  children: ReactNode;
+  purchaseUrl: string;
+}) {
+  return (
+    <>
+      {children}{" "}
+      <PublisherLink href={purchaseUrl}>
+        Available for purchase at {new URL(purchaseUrl).hostname}
+      </PublisherLink>
+      .
+    </>
   );
 }
