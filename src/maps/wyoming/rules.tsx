@@ -40,6 +40,29 @@ export function WyomingRules() {
         <li>
           (Two players only) The locomotive special action is not available.
         </li>
+        <li>
+          <p>
+            <b>Equality Variant:</b> Remove all the black new city cities and
+            black cubes from the game. Instead there will be two each of the
+            non-black new cities available.
+          </p>
+          <p>
+            During the production action you cannot place cubes in the new
+            cities section of the goods growth display (only on starting
+            cities).
+          </p>
+          <p>
+            Equality Variant two player setup: Place 2 cubes on every city, 1
+            cube on every town, and 1 cube on every new city goods display.
+            Starting cities receive 2 cubes on the goods growth display.
+          </p>
+          <p>
+            Equality Variant three player setup: Player 2 cubes on every city, 1
+            cube on every town, and 2 cubes on every new city goods display.
+            Starting cities recieve the full 3 cubes on the goods growth
+            display.
+          </p>
+        </li>
       </ul>
     </div>
   );

@@ -16,9 +16,11 @@ import { map } from "./grid";
 import { WyomingAllowedActions, WyomingMoveHelper } from "./locomotive";
 import { WyomingMoveAction } from "./move";
 import { WyomingRoundEngine } from "./round";
+import { WyomingGoodsHelper, WyomingProductionAction } from "./production";
 import { WyomingStarter } from "./starter";
 import { WyomingTurnOrderPhase } from "./turn_order";
 import { WyomingTurnOrderHelper } from "./turn_order_helper";
+import { WyomingVariantConfig } from "./variant_config";
 
 export class WyomingMapSettings implements MapSettings {
   readonly key = "wyoming";
@@ -41,6 +43,7 @@ export class WyomingMapSettings implements MapSettings {
   readonly startingGrid = map;
   readonly rotation = Rotation.COUNTER_CLOCKWISE;
   readonly stage = ReleaseStage.DEVELOPMENT;
+  readonly variantConfig = WyomingVariantConfig;
   readonly developmentAllowlist = [JACK, JUICE];
 
   getOverrides() {
@@ -55,6 +58,8 @@ export class WyomingMapSettings implements MapSettings {
       WyomingStarter,
       WyomingTurnOrderPhase,
       WyomingTurnOrderHelper,
+      WyomingProductionAction,
+      WyomingGoodsHelper,
     ];
   }
 
