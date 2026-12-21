@@ -53,14 +53,14 @@ export function WyomingRules() {
           </p>
           <p>
             Equality Variant two player setup: Place 2 cubes on every city, 1
-            cube on every town, and 1 cube on every new city goods display.
-            Starting cities receive 2 cubes on the goods growth display.
+            cube on every town. Starting cities receive 2 cubes on the goods
+            growth display, new cities should have none.
           </p>
           <p>
             Equality Variant three player setup: Player 2 cubes on every city, 1
-            cube on every town, and 2 cubes on every new city goods display.
-            Starting cities recieve the full 3 cubes on the goods growth
-            display.
+            cube on every town, and 2 cubes on every new city. Starting cities
+            receive the full 3 cubes on the goods growth display, new cities
+            should have none.
           </p>
         </li>
       </ul>

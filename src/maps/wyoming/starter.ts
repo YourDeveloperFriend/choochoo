@@ -67,6 +67,9 @@ export class WyomingStarter extends GameStarter {
     if (playerCount === 2) {
       return 1;
     }
+    if (this.isEquality()) {
+      return 2;
+    }
     return 0;
   }
 
@@ -76,10 +79,12 @@ export class WyomingStarter extends GameStarter {
     urbanized: boolean,
     playerCount: number,
   ): Array<undefined | Good> {
-    const equality = this.isEquality();
-    if (playerCount === 2) {
-      return draw(urbanized ? (equality ? 1 : 0) : 2, bag);
+    if (urbanized && this.isEquality()) {
+      return [];
     }
-    return draw(urbanized ? (equality ? 2 : 1) : 3, bag);
+    if (playerCount === 2) {
+      return draw(urbanized ? 0 : 2, bag);
+    }
+    return draw(urbanized ? 1 : 3, bag);
   }
 }
